@@ -1,0 +1,46 @@
+nobostation.patch:163: trailing whitespace.
+Join our discord for all of the latest NoboStation news and updates!  
+error: patch failed: .github/workflows/build-release-apk.yml:4
+error: .github/workflows/build-release-apk.yml: patch does not apply
+error: patch failed: README.md:1
+error: README.md: patch does not apply
+error: patch failed: android/app/build.gradle:63
+error: android/app/build.gradle: patch does not apply
+error: patch failed: android/app/src/main/AndroidManifest.xml:17
+error: android/app/src/main/AndroidManifest.xml: patch does not apply
+error: patch failed: android/app/src/main/cpp/video-decoder.c:60
+error: android/app/src/main/cpp/video-decoder.c: patch does not apply
+error: patch failed: android/app/src/main/java/com/metallic/chiaki/cloudplay/api/CloudStreamingExceptions.kt:10
+error: android/app/src/main/java/com/metallic/chiaki/cloudplay/api/CloudStreamingExceptions.kt: patch does not apply
+error: android/app/src/main/java/com/metallic/chiaki/common/ClockGuard.kt: No such file or directory
+error: android/app/src/main/java/com/metallic/chiaki/common/CloudPadApplication.kt: No such file or directory
+error: android/app/src/main/java/com/metallic/chiaki/common/UpdateNotifier.kt: No such file or directory
+error: android/app/src/main/java/com/metallic/chiaki/common/VersionGuard.kt: No such file or directory
+error: patch failed: android/app/src/main/java/com/metallic/chiaki/session/StreamSession.kt:115
+error: android/app/src/main/java/com/metallic/chiaki/session/StreamSession.kt: patch does not apply
+error: patch failed: android/app/src/main/res/raw/disclaimer.txt:3
+error: android/app/src/main/res/raw/disclaimer.txt: patch does not apply
+error: patch failed: android/app/src/main/res/values/strings.xml:38
+error: android/app/src/main/res/values/strings.xml: patch does not apply
+error: patch failed: android/app/src/main/res/values-b+pt+BR/strings.xml:532
+error: android/app/src/main/res/values-b+pt+BR/strings.xml: patch does not apply
+error: patch failed: android/app/src/main/res/values-de/strings.xml:559
+error: android/app/src/main/res/values-de/strings.xml: patch does not apply
+error: patch failed: android/app/src/main/res/values-es/strings.xml:532
+error: android/app/src/main/res/values-es/strings.xml: patch does not apply
+error: patch failed: android/app/src/main/res/values-fi/strings.xml:532
+error: android/app/src/main/res/values-fi/strings.xml: patch does not apply
+error: patch failed: android/app/src/main/res/values-fr/strings.xml:532
+error: android/app/src/main/res/values-fr/strings.xml: patch does not apply
+error: patch failed: android/app/src/main/res/values-in/strings.xml:68
+error: android/app/src/main/res/values-in/strings.xml: patch does not apply
+error: patch failed: android/app/src/main/res/values-it/strings.xml:532
+error: android/app/src/main/res/values-it/strings.xml: patch does not apply
+error: patch failed: android/app/src/main/res/values-ja/strings.xml:531
+error: android/app/src/main/res/values-ja/strings.xml: patch does not apply
+error: patch failed: android/app/src/main/res/values-ko/strings.xml:567
+error: android/app/src/main/res/values-ko/strings.xml: patch does not apply
+error: patch failed: android/app/src/main/res/values-nl/strings.xml:534
+error: android/app/src/main/res/values-nl/strings.xml: patch does not apply
+error: android/app/src/test/java/com/metallic/chiaki/common/UpdateNotifierTest.kt: No such file or directory
+error: config/min-version.json: No such file or directory
