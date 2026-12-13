@@ -32,13 +32,15 @@ import org.json.JSONObject
  * if the fetch fails or the reply isn't a valid config, a blocking "Unable to Check for Updates"
  * popup closes the app — otherwise blocking the GitHub address would dodge every future forced
  * update. A GitHub outage therefore blocks the app until it's back. Only release builds carry a
- * CloudPad version (BuildConfig.CLOUDPAD_RELEASE_VERSION) — local/dev builds skip the check.
+ * NoboStation version (BuildConfig.NOBOSTATION_RELEASE_VERSION) — local/dev builds skip the check.
  */
 object VersionGuard
 {
 	private const val TAG = "VersionGuard"
-	private const val CONFIG_URL = "https://raw.githubusercontent.com/Chazq2023/CloudPad-Android/master/config/min-version.json"
-	private const val DEFAULT_UPDATE_URL = "https://github.com/Chazq2023/CloudPad-Android/releases/latest"
+	// owner/repo of the GitHub repository that built this app (BuildConfig.GITHUB_REPO, set in build.gradle).
+	// "HEAD" is the repo's default branch, so this works whether it is called master or main.
+	private val CONFIG_URL = "https://raw.githubusercontent.com/${BuildConfig.GITHUB_REPO}/HEAD/config/min-version.json"
+	private val DEFAULT_UPDATE_URL = "https://github.com/${BuildConfig.GITHUB_REPO}/releases/latest"
 	private const val PREFS = "version_guard"
 	private const val KEY_MIN_VERSION = "min_version"
 	private const val KEY_UPDATE_URL = "update_url"
@@ -97,7 +99,7 @@ object VersionGuard
 
 	fun install(app: Application)
 	{
-		val current = BuildConfig.CLOUDPAD_RELEASE_VERSION
+		val current = BuildConfig.NOBOSTATION_RELEASE_VERSION
 		if (current.isBlank())
 		{
 			Log.i(TAG, "Not a release build, skipping version check")

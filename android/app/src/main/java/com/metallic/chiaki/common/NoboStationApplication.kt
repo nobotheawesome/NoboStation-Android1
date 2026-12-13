@@ -4,7 +4,7 @@ package com.metallic.chiaki.common
 
 import android.app.Application
 
-class CloudPadApplication : Application()
+class NoboStationApplication : Application()
 {
 	override fun onCreate()
 	{

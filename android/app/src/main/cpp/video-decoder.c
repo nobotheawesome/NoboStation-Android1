@@ -60,8 +60,8 @@ static AndroidChiakiVideoFrameTrace *trace_find_locked(AndroidChiakiVideoDecoder
 	return NULL;
 }
 
-typedef void (*CloudpadOnFrameRendered)(AMediaCodec *codec, void *userdata, int64_t media_time_us, int64_t system_nano);
-typedef media_status_t (*CloudpadSetOnFrameRendered)(AMediaCodec *codec, CloudpadOnFrameRendered callback, void *userdata);
+typedef void (*NoboStationOnFrameRendered)(AMediaCodec *codec, void *userdata, int64_t media_time_us, int64_t system_nano);
+typedef media_status_t (*NoboStationSetOnFrameRendered)(AMediaCodec *codec, NoboStationOnFrameRendered callback, void *userdata);
 
 // MediaCodec's frame-rendered callback (Android 13+): when each frame actually reached the screen.
 static void trace_on_frame_rendered(AMediaCodec *codec, void *userdata, int64_t media_time_us, int64_t system_nano)
@@ -119,7 +119,7 @@ static void trace_register_render_callback(AndroidChiakiVideoDecoder *decoder)
 	decoder->render_callback_enabled = false;
 	// Looked up at runtime: the API only exists on Android 13+ and minSdk is lower.
 	void *lib = dlopen("libmediandk.so", RTLD_NOW);
-	CloudpadSetOnFrameRendered set_cb = lib ? (CloudpadSetOnFrameRendered)dlsym(lib, "AMediaCodec_setOnFrameRenderedCallback") : NULL;
+	NoboStationSetOnFrameRendered set_cb = lib ? (NoboStationSetOnFrameRendered)dlsym(lib, "AMediaCodec_setOnFrameRenderedCallback") : NULL;
 	if(!set_cb)
 	{
 		CHIAKI_LOGI(decoder->log, "STALL_TRACE display timing unavailable (needs Android 13+)");

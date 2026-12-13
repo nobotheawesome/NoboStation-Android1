@@ -1,5 +1,5 @@
 <resources>
-    <string name="title_main">CloudPad</string>
+    <string name="title_main">NoboStation</string>
     <string name="title_settings">Ajustes</string>
     <string name="tab_remote_play">Remote Play</string>
     <string name="tab_cloud_play">Cloud Play</string>
@@ -58,9 +58,9 @@
     <string name="regist_option_ps4_ge_8">Gen 4 ≥ 8.0</string>
     <string name="regist_option_ps5">Gen 5</string>
     <string name="regist_psn_account_id_help">Para saber cómo obtener tu ID de cuenta, consulta</string>
-    <string name="regist_psn_account_id_help_cloudpad">o, si has iniciado sesión mediante CloudPad, utiliza el botón de abajo para obtener tu ID de cuenta</string>
+    <string name="regist_psn_account_id_help_nobostation">o, si has iniciado sesión mediante NoboStation, utiliza el botón de abajo para obtener tu ID de cuenta</string>
     <string name="action_obtain_account_id">Obtener ID de cuenta</string>
-    <string name="regist_obtain_account_id_not_logged_in">Inicia sesión con CloudPad (Cloud Play) primero para obtener tu ID de cuenta de esta forma</string>
+    <string name="regist_obtain_account_id_not_logged_in">Inicia sesión con NoboStation (Cloud Play) primero para obtener tu ID de cuenta de esta forma</string>
     <string name="hint_regist_psn_online_id">ID en línea (nombre de usuario, distingue mayúsculas)</string>
     <string name="hint_regist_psn_account_id">ID de cuenta (8 bytes, base64)</string>
     <string name="hint_regist_pin">PIN</string>
@@ -110,7 +110,7 @@
     <string name="preferences_import_settings_title">Importar ajustes</string>
     <string name="preferences_import_settings_summary">Importar ajustes desde JSON</string>
     <string name="preferences_category_title_about">Acerca de</string>
-    <string name="preferences_app_version_title">Versión de la aplicación CloudPad</string>
+    <string name="preferences_app_version_title">Versión de la aplicación NoboStation</string>
     <string name="preferences_view_license_title">Acuerdo de licencia</string>
     <string name="preferences_view_license_summary">Ver los términos de la licencia y avisos legales</string>
     <string name="preferences_category_title_icon_key">Leyenda de iconos de la biblioteca de PS5</string>
@@ -233,7 +233,7 @@
     <string name="quick_settings_trophies_tab_description">Trofeos</string>
     <string name="quick_settings_trophies_header_label">Actualizar lista de trofeos</string>
     <string name="quick_settings_trophies_refresh">Actualizar trofeos</string>
-    <string name="quick_settings_trophies_empty">No se pudieron obtener datos de trofeos para %1$s; inicia el juego y permite que se sincronicen los datos de trofeos.\n\nEsto puede tardar entre 5 y 10 minutos durante una sesión. Después podrás actualizar la lista de trofeos y los datos deberían aparecer.\n\nSi los datos de trofeos siguen sin aparecer, informa del problema en el repositorio de GitHub de CloudPad para que se pueda revisar</string>
+    <string name="quick_settings_trophies_empty">No se pudieron obtener datos de trofeos para %1$s; inicia el juego y permite que se sincronicen los datos de trofeos.\n\nEsto puede tardar entre 5 y 10 minutos durante una sesión. Después podrás actualizar la lista de trofeos y los datos deberían aparecer.\n\nSi los datos de trofeos siguen sin aparecer, informa del problema en el repositorio de GitHub de NoboStation para que se pueda revisar</string>
     <string name="trophy_achieved_count_format">%1$d/%2$d trofeos conseguidos</string>
     <string name="trophy_sort_content_description">Ordenar trofeos</string>
     <string name="trophy_filter_content_description">Filtrar trofeos</string>
@@ -476,7 +476,7 @@
     <string name="gaikai_progress_tokens">Obteniendo tokens - Paso 4 de 10</string>
     <string name="main_disclaimer_acknowledge_button">Aceptar</string>
     <string name="main_exit_app_message">¿Salir de la aplicación?</string>
-    <string name="psn_login_activity_title">Inicio de sesión de CloudPad</string>
+    <string name="psn_login_activity_title">Inicio de sesión de NoboStation</string>
     <string name="psn_login_finalise_button">Finalizar inicio de sesión</string>
     <string name="psn_login_finalising_status">Finalizando inicio de sesión…</string>
     <string name="psn_login_npsso_hint">Pega aquí el valor npsso</string>
@@ -532,10 +532,10 @@
     <string name="cloud_no_games_found">No se encontraron juegos</string>
     <string name="cloud_refresh_games_list_button">Actualizar lista de juegos</string>
     <string name="disclaimer_title">Aviso legal</string>
-    <string name="disclaimer_message">CloudPad todavía está en desarrollo. Eres responsable de comprobar que:\n\n• Tienes una suscripción activa a PS Plus Premium.\n• El streaming en la nube está disponible en tu región.\n• Los juegos de PS5 que compres o ya tengas admiten streaming en la nube.\n\nSi no estás seguro, consulta PlayStation Store o la aplicación oficial PlayStation App para ver si un juego admite streaming en la nube en tu región.</string>
-    <string name="disclaimer_account_risk"><b>Úsalo bajo tu propia responsabilidad: tu cuenta de PSN podría verse afectada.</b> CloudPad es una app no oficial, no creada ni aprobada por Sony. Las condiciones de servicio de Sony no permiten software no oficial, así que Sony podría restringir, suspender o banear una cuenta que use CloudPad, o hacer que la app deje de funcionar en cualquier momento. Si perder tu cuenta supondría un problema grave, no uses CloudPad con ella; usa en su lugar las apps o dispositivos oficiales de Sony. Al seguir usando CloudPad, aceptas estos riesgos.</string>
-    <string name="disclaimer_responsible_use"><b>Para reducir el riesgo para tu cuenta, usa solo tu propia cuenta de PSN; no compartas cuentas ni inicies sesión con la de otra persona. No uses CloudPad para eludir restricciones de región, de suscripción o de fecha de lanzamiento, como intentar jugar a un juego reservado antes de su lanzamiento.</b></string>
-    <string name="psn_login_account_risk">Usar CloudPad podría poner esta cuenta de PSN en riesgo de restricción o baneo. Consulta el aviso que aparece al iniciar CloudPad. Al iniciar sesión, aceptas este riesgo.</string>
+    <string name="disclaimer_message">NoboStation todavía está en desarrollo. Eres responsable de comprobar que:\n\n• Tienes una suscripción activa a PS Plus Premium.\n• El streaming en la nube está disponible en tu región.\n• Los juegos de PS5 que compres o ya tengas admiten streaming en la nube.\n\nSi no estás seguro, consulta PlayStation Store o la aplicación oficial PlayStation App para ver si un juego admite streaming en la nube en tu región.</string>
+    <string name="disclaimer_account_risk"><b>Úsalo bajo tu propia responsabilidad: tu cuenta de PSN podría verse afectada.</b> NoboStation es una app no oficial, no creada ni aprobada por Sony. Las condiciones de servicio de Sony no permiten software no oficial, así que Sony podría restringir, suspender o banear una cuenta que use NoboStation, o hacer que la app deje de funcionar en cualquier momento. Si perder tu cuenta supondría un problema grave, no uses NoboStation con ella; usa en su lugar las apps o dispositivos oficiales de Sony. Al seguir usando NoboStation, aceptas estos riesgos.</string>
+    <string name="disclaimer_responsible_use"><b>Para reducir el riesgo para tu cuenta, usa solo tu propia cuenta de PSN; no compartas cuentas ni inicies sesión con la de otra persona. No uses NoboStation para eludir restricciones de región, de suscripción o de fecha de lanzamiento, como intentar jugar a un juego reservado antes de su lanzamiento.</b></string>
+    <string name="psn_login_account_risk">Usar NoboStation podría poner esta cuenta de PSN en riesgo de restricción o baneo. Consulta el aviso que aparece al iniciar NoboStation. Al iniciar sesión, aceptas este riesgo.</string>
 
     <string name="remote_play_refresh_consoles_list_button">Actualizar lista de consolas</string>
     <string name="remote_play_manually_register_console_button">Registrar consola manualmente</string>
@@ -638,14 +638,14 @@
         <item quantity="other">%1$s de %2$s juegos mostrados</item>
     </plurals>
     <string name="update_available_title">Actualización disponible</string>
-    <string name="update_available_message">CloudPad %1$s ya está disponible. Tienes la versión %2$s.</string>
+    <string name="update_available_message">NoboStation %1$s ya está disponible. Tienes la versión %2$s.</string>
     <string name="update_available_whats_new">Novedades:</string>
     <string name="update_available_later">Más tarde</string>
     <string name="update_required_title">Actualización necesaria</string>
-    <string name="update_required_message">Esta versión de CloudPad (%1$s) ya no es compatible. Actualiza a la versión %2$s o posterior para seguir usando la aplicación.</string>
+    <string name="update_required_message">Esta versión de NoboStation (%1$s) ya no es compatible. Actualiza a la versión %2$s o posterior para seguir usando la aplicación.</string>
     <string name="update_required_button">Actualizar</string>
     <string name="version_check_failed_title">No se pudieron buscar actualizaciones</string>
-    <string name="version_check_failed_message">CloudPad no pudo comprobar si hay una actualización más reciente. Revisa tu conexión a internet e inténtalo de nuevo. Si el problema continúa, puede que GitHub no esté disponible; inténtalo más tarde.</string>
+    <string name="version_check_failed_message">NoboStation no pudo comprobar si hay una actualización más reciente. Revisa tu conexión a internet e inténtalo de nuevo. Si el problema continúa, puede que GitHub no esté disponible; inténtalo más tarde.</string>
     <string name="clock_wrong_date_title">Fecha incorrecta</string>
     <string name="clock_wrong_date_message">Vuelve a poner la fecha de hoy y abre la aplicación de nuevo</string>
     <string name="cloud_not_released_title">Aún no disponible</string>

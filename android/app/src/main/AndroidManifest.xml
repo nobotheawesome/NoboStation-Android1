@@ -17,7 +17,7 @@
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
 
     <application
-        android:name="com.metallic.chiaki.common.CloudPadApplication"
+        android:name="com.metallic.chiaki.common.NoboStationApplication"
         android:allowBackup="false"
         android:banner="@drawable/tv_banner"
         android:icon="@mipmap/ic_launcher"

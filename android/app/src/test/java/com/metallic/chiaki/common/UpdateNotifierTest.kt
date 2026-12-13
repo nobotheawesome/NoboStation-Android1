@@ -9,21 +9,21 @@ class UpdateNotifierTest {
 
     // The body format the release workflow publishes (copied from v0.1.62).
     private val body = """
-        ## CloudPad Beta Release 0.1.62
+        ## NoboStation Beta Release 0.1.62
 
         ### Updates
-        - The launch disclaimer and README now also ask you not to use CloudPad to get around release-date restrictions.
+        - The launch disclaimer and README now also ask you not to use NoboStation to get around release-date restrictions.
         - The disclaimer's checklist is **clearer**: see the [PlayStation Store](https://store.playstation.com).
         - The disclaimer now fits on landscape screens, such as handhelds and TVs, without scrolling.
 
         ### APK
         Attached release asset:
-        `cloudpad-android.apk`
+        `nobostation-android.apk`
     """.trimIndent()
 
     private fun releaseJson(tag: String, draft: Boolean = false, prerelease: Boolean = false) = JSONObject()
         .put("tag_name", tag)
-        .put("html_url", "https://github.com/Chazq2023/CloudPad-Android/releases/tag/$tag")
+        .put("html_url", "https://github.com/nobotheawesome/NoboStation-Android/releases/tag/$tag")
         .put("body", body)
         .put("draft", draft)
         .put("prerelease", prerelease)
@@ -31,7 +31,7 @@ class UpdateNotifierTest {
     @Test
     fun `takes only the Updates bullets, as plain text`() {
         assertEquals(listOf(
-            "The launch disclaimer and README now also ask you not to use CloudPad to get around release-date restrictions.",
+            "The launch disclaimer and README now also ask you not to use NoboStation to get around release-date restrictions.",
             "The disclaimer's checklist is clearer: see the PlayStation Store.",
             "The disclaimer now fits on landscape screens, such as handhelds and TVs, without scrolling."
         ), UpdateNotifier.parseUpdateNotes(body))
@@ -41,7 +41,7 @@ class UpdateNotifierTest {
     fun `parses the release version without the v prefix`() {
         val release = UpdateNotifier.parseRelease(releaseJson("v0.1.62"))!!
         assertEquals("0.1.62", release.version)
-        assertEquals("https://github.com/Chazq2023/CloudPad-Android/releases/tag/v0.1.62", release.url)
+        assertEquals("https://github.com/nobotheawesome/NoboStation-Android/releases/tag/v0.1.62", release.url)
         assertEquals(3, release.notes.size)
     }
 

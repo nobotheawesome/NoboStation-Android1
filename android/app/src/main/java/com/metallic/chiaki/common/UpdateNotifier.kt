@@ -23,8 +23,8 @@ import org.json.JSONObject
 object UpdateNotifier
 {
 	private const val TAG = "UpdateNotifier"
-	private const val LATEST_RELEASE_API = "https://api.github.com/repos/Chazq2023/CloudPad-Android/releases/latest"
-	private const val DEFAULT_RELEASE_URL = "https://github.com/Chazq2023/CloudPad-Android/releases/latest"
+	private val LATEST_RELEASE_API = "https://api.github.com/repos/${BuildConfig.GITHUB_REPO}/releases/latest"
+	private val DEFAULT_RELEASE_URL = "https://github.com/${BuildConfig.GITHUB_REPO}/releases/latest"
 
 	data class Release(val version: String, val url: String, val notes: List<String>)
 
@@ -98,7 +98,7 @@ object UpdateNotifier
 	 */
 	suspend fun checkAndPrompt(activity: Activity, onDone: () -> Unit)
 	{
-		val current = BuildConfig.CLOUDPAD_RELEASE_VERSION
+		val current = BuildConfig.NOBOSTATION_RELEASE_VERSION
 		// Wait for this launch's required-update check first: with an out-of-date saved minimum
 		// (fresh install, or just after it was raised) it can still be in flight, and showing
 		// "Update available" before "Update Required" replaces it is confusing.

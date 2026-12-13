@@ -47,7 +47,7 @@ println("Android versionCode: $androidVersionCode (from ${chiakiVersion})")
 
 // Optional override for versionName itself (what Settings > About shows on-device): env
 // ANDROID_VERSION_NAME or -PandroidVersionName=. Falls back to the Chiaki library version for
-// ordinary/local builds. The release workflow computes its own CloudPad release tag (e.g.
+// ordinary/local builds. The release workflow computes its own NoboStation release tag (e.g.
 // "0.1.0", independent of Chiaki's own version) and passes it through here — without this,
 // the tag shown on a GitHub Release and the version shown in the app it links to would never
 // actually match, since Chiaki's own version doesn't move in step with this fork's releases.
@@ -63,9 +63,12 @@ def resolveAndroidVersionName(String fallback) {
     return fallback
 }
 def androidVersionName = resolveAndroidVersionName(chiakiVersion)
-// The CloudPad release version ("0.1.N") only when the release workflow supplied one; empty for
+// The NoboStation release version ("0.1.N") only when the release workflow supplied one; empty for
 // local/dev builds, whose versionName is Chiaki's own and means nothing to VersionGuard.
-def cloudpadReleaseVersion = androidVersionName == chiakiVersion ? "" : androidVersionName
+def nobostationReleaseVersion = androidVersionName == chiakiVersion ? "" : androidVersionName
+// "owner/repo" this build checks for updates. GitHub Actions sets GITHUB_REPOSITORY itself, so a build
+// made by CI always points at the repo that built it; the fallback is for local builds.
+def githubRepo = System.getenv("GITHUB_REPOSITORY") ?: "nobotheawesome/NoboStation-Android"
 println("Android versionName: $androidVersionName")
 
 // Fastlane reads this via ./gradlew :app:printPyluxVersionCode — must not live only in afterEvaluate
@@ -86,12 +89,13 @@ android {
     ndkVersion "28.2.13676358" // NDK r28.2 - provides 16KB alignment by default
     
     defaultConfig {
-        applicationId "com.cloudpad.stream"
+        applicationId "com.nobostation.stream"
         minSdk 24
         targetSdk 35
         versionCode androidVersionCode
         versionName androidVersionName
-        buildConfigField "String", "CLOUDPAD_RELEASE_VERSION", "\"${cloudpadReleaseVersion}\""
+        buildConfigField "String", "NOBOSTATION_RELEASE_VERSION", "\"${nobostationReleaseVersion}\""
+        buildConfigField "String", "GITHUB_REPO", "\"${githubRepo}\""
         ndk {
             // For local development: arm64-v8a only
             // For production builds: include all ABIs (armeabi-v7a, arm64-v8a, x86, x86_64)

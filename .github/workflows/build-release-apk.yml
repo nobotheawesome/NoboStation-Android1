@@ -4,11 +4,14 @@ on:
   push:
     branches:
       - master
+      - main
     paths-ignore:
       - '**.md'
       - 'readme assets/**'
       # Raising the minimum supported version (VersionGuard) is a config edit, not a new build.
       - 'config/**'
+  # Lets you start a build by hand: Actions tab > Build APK Release > Run workflow.
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -27,6 +30,34 @@ jobs:
         with:
           submodules: recursive
           lfs: true
+
+      # A GitHub "Download ZIP" (and a repo created from one) has empty folders where the Git
+      # submodules should be, so fetch the exact versions this project was built against.
+      - name: Fetch pinned dependencies
+        run: |
+          set -e
+          fetch_dep() {
+            dir="$1"; url="$2"; sha="$3"
+            if [ -n "$(ls -A "$dir" 2>/dev/null)" ]; then echo "$dir already present, keeping it"; return; fi
+            rm -rf "$dir"; mkdir -p "$dir"
+            git -C "$dir" init -q
+            git -C "$dir" remote add origin "$url"
+            if git -C "$dir" fetch -q --depth 1 origin "$sha"; then
+              git -C "$dir" checkout -q FETCH_HEAD
+            else
+              echo "Shallow fetch failed for $url, falling back to a full clone"
+              rm -rf "$dir"
+              git clone -q "$url" "$dir"
+              git -C "$dir" checkout -q "$sha"
+            fi
+            echo "$dir -> $(git -C "$dir" rev-parse HEAD)"
+          }
+          fetch_dep third-party/nanopb          https://github.com/nanopb/nanopb.git            cad3c18ef15a663e30e3e43e3a752b66378adec1
+          fetch_dep third-party/curl            https://github.com/curl/curl.git                b1ef0e1a01c0bb6ee5367bd9c186a603bde3615a
+          fetch_dep third-party/cpp-steam-tools https://github.com/streetpea/cpp-steam-tools.git d36565f8eaca113efd454efe714126cd77a01512
+          fetch_dep third-party/jerasure        https://git.sr.ht/~thestr4ng3r/jerasure         505ccb4bc69eee8d7ea40a6089a056b99671134f
+          fetch_dep third-party/gf-complete     https://git.sr.ht/~thestr4ng3r/gf-complete      fa54a4670a5705c84abf6c24b92b0cd479625478
+          fetch_dep android/app/src/main/cpp/oboe https://github.com/google/oboe.git            4fe39f4a8bf5a6220a827affa086167a378df956
 
       - name: Set up JDK 21
         uses: actions/setup-java@v4
@@ -48,15 +79,17 @@ jobs:
         run: |
           python3 -m pip install --only-binary=:all: grpcio-tools
 
-      - name: Validate Discord release webhook
+      # Optional: the Discord announcement only runs when a valid webhook secret is set.
+      - name: Check Discord release webhook
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_RELEASE_WEBHOOK_URL }}
         run: |
           case "$DISCORD_WEBHOOK_URL" in
-            https://discord.com/api/webhooks/*|https://discordapp.com/api/webhooks/*) ;;
+            https://discord.com/api/webhooks/*|https://discordapp.com/api/webhooks/*)
+              echo "DISCORD_ENABLED=true" >> "$GITHUB_ENV"
+              ;;
             *)
-              echo "::error::DISCORD_RELEASE_WEBHOOK_URL is missing or is not a valid Discord webhook URL."
-              exit 1
+              echo "::notice::DISCORD_RELEASE_WEBHOOK_URL is not set, so the Discord announcement is skipped."
               ;;
           esac
 
@@ -81,8 +114,8 @@ jobs:
           # Hard-fail here so a missing/misconfigured secret can't silently ship a mismatched
           # signature.
           if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_STORE_PASSWORD" ] || [ -z "$KEYSTORE_KEY_ALIAS" ] || [ -z "$KEYSTORE_KEY_PASSWORD" ]; then
-            echo "::error::One or more PYLUX_KEYSTORE_* secrets (PYLUX_KEYSTORE_BASE64, PYLUX_KEYSTORE_STORE_PASSWORD, PYLUX_KEYSTORE_KEY_ALIAS, PYLUX_KEYSTORE_KEY_PASSWORD) are missing. Set them in Settings > Secrets and variables > Actions before releasing."
-            exit 1
+            echo "::warning::The PYLUX_KEYSTORE_* secrets are not set, so this APK is signed with a temporary debug key. It installs and runs fine, but every build gets a different signature, so installing a newer build over an older one needs an uninstall first. Add the 4 secrets (Settings > Secrets and variables > Actions) before you share the app."
+            exit 0
           fi
 
           echo "$KEYSTORE_BASE64" | base64 --decode > pylux-release.jks
@@ -125,33 +158,34 @@ jobs:
       - name: Prepare APK
         run: |
           mkdir -p release
-          cp android/app/build/outputs/apk/release/app-release.apk release/cloudpad-android.apk
-          cp "frontend assets/cloudpad-hero.png" release/cloudpad-hero.png
-          cp "frontend assets/cloudpad-icon.png" release/cloudpad-icon.png
-          cp "frontend assets/cloudpad-logo.png" release/cloudpad-logo.png
+          cp android/app/build/outputs/apk/release/app-release.apk release/nobostation-android.apk
+          cp "frontend assets/nobostation-hero.png" release/nobostation-hero.png
+          cp "frontend assets/nobostation-icon.png" release/nobostation-icon.png
+          cp "frontend assets/nobostation-logo.png" release/nobostation-logo.png
 
       - name: Create Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ env.TAG }}
-          name: CloudPad Beta Release ${{ env.VERSION }}
+          name: NoboStation Beta Release ${{ env.VERSION }}
           body: |
-            ## CloudPad Beta Release ${{ env.VERSION }}
+            ## NoboStation Beta Release ${{ env.VERSION }}
 
             ### Updates
             ${{ env.RELEASE_NOTES }}
 
             ### APK
             Attached release asset:
-            `cloudpad-android.apk`
+            `nobostation-android.apk`
 
           files: |
-            release/cloudpad-android.apk
-            release/cloudpad-hero.png
-            release/cloudpad-icon.png
-            release/cloudpad-logo.png
+            release/nobostation-android.apk
+            release/nobostation-hero.png
+            release/nobostation-icon.png
+            release/nobostation-logo.png
 
       - name: Announce release on Discord
+        if: env.DISCORD_ENABLED == 'true'
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_RELEASE_WEBHOOK_URL }}
           RELEASE_URL: ${{ github.server_url }}/${{ github.repository }}/releases/tag/${{ env.TAG }}
@@ -161,10 +195,10 @@ jobs:
             --arg notes "$RELEASE_NOTES" \
             --arg url "$RELEASE_URL" \
             '{
-              username: "CloudPad Releases",
+              username: "NoboStation Releases",
               allowed_mentions: { parse: [] },
               embeds: [{
-                title: ("CloudPad Beta " + $version + " is available"),
+                title: ("NoboStation Beta " + $version + " is available"),
                 description: $notes,
                 url: $url,
                 color: 16738740,

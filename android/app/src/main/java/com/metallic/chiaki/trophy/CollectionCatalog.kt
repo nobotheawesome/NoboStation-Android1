@@ -6,7 +6,7 @@ package com.metallic.chiaki.trophy
  * PS3/PS4 "HD Collection" style discs that bundle several separate games, each with its own
  * independent trophy list on Sony's servers — unlike most catalogue titles, there is no single
  * Sony trophy title matching the collection's own name at all (confirmed against a real account:
- * "The Sly Trilogy" never gets its own npCommunicationId — only per-game ones do). CloudPad also
+ * "The Sly Trilogy" never gets its own npCommunicationId — only per-game ones do). NoboStation also
  * only ever learns the collection disc's own catalogue name for the whole stream session — it has
  * no way to tell which of the bundled games is actually being played — so the only workable
  * approach is to fetch and display all of the bundled games together, broken out under their own

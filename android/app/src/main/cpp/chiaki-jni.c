@@ -91,7 +91,7 @@ JavaVM *global_vm;
 static char g_ca_bundle_path[512] = {0};
 
 // Bump this when EXTRA_CA_CERTS_PEM changes so already-created bundles on devices get regenerated.
-#define CA_BUNDLE_VERSION_MARKER "# cloudpad-ca-bundle-version: 2\n"
+#define CA_BUNDLE_VERSION_MARKER "# nobostation-ca-bundle-version: 2\n"
 
 // Sony's PSN push-notification service (used for Remote Play Over Internet holepunching, e.g.
 // *.np.communication.playstation.net) fails to send its "COMODO RSA Domain Validation Secure

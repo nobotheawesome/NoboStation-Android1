@@ -390,7 +390,7 @@ object TrophyMatcher
 		}
 
 		/*
-         * If CloudPad cannot identify the requested platform, preserve the
+         * If NoboStation cannot identify the requested platform, preserve the
          * existing behaviour and return the first title-name match.
          */
 		if (platformToken.isEmpty())

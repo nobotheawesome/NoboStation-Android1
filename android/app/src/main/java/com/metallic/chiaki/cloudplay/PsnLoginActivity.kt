@@ -93,7 +93,7 @@ class PsnLoginActivity : AppCompatActivity() {
 		return tv.data
 	}
 
-	private fun styleCloudPadCancelButton(button: Button) {
+	private fun styleNoboStationCancelButton(button: Button) {
 		val accent = resolveThemeColor(R.attr.pyluxAccent)
 		val accentA30 = resolveThemeColor(R.attr.pyluxAccentA30)
 		button.setTextColor(Color.WHITE)
@@ -165,7 +165,7 @@ class PsnLoginActivity : AppCompatActivity() {
 
 		signInButton = Button(this).apply {
 			text = getString(R.string.psn_login_open_browser)
-			styleCloudPadCancelButton(this)
+			styleNoboStationCancelButton(this)
 			setOnClickListener {
 				startSonySignIn()
 			}
@@ -173,7 +173,7 @@ class PsnLoginActivity : AppCompatActivity() {
 
 		obtainNpssoButton = Button(this).apply {
 			text = getString(R.string.psn_login_obtain_npsso_button)
-			styleCloudPadCancelButton(this)
+			styleNoboStationCancelButton(this)
 			setOnClickListener {
 				obtainNpssoToken()
 			}
@@ -182,7 +182,7 @@ class PsnLoginActivity : AppCompatActivity() {
 		finaliseButton = Button(this).apply {
 			text = getString(R.string.psn_login_finalise_button)
 			isEnabled = true
-			styleCloudPadCancelButton(this)
+			styleNoboStationCancelButton(this)
 			setOnClickListener {
 				finaliseLogin()
 			}
@@ -190,7 +190,7 @@ class PsnLoginActivity : AppCompatActivity() {
 
 		cancelButton = Button(this).apply {
 			text = getString(R.string.action_cancel)
-			styleCloudPadCancelButton(this)
+			styleNoboStationCancelButton(this)
 			setOnClickListener {
 				setResult(RESULT_LOGIN_CANCELLED)
 				finish()

@@ -103,7 +103,7 @@ class MainActivity : AppCompatActivity() {
         if (logoHue != null) {
             binding.appTitle.setImageBitmap(buildThemedLogo(logoHue))
         } else {
-            binding.appTitle.setImageResource(R.drawable.cloudpad_logo)
+            binding.appTitle.setImageResource(R.drawable.nobostation_logo)
         }
 
         title = ""
@@ -701,7 +701,7 @@ class MainActivity : AppCompatActivity() {
     private fun buildThemedLogo(targetHue: Float): Bitmap {
         cachedThemedLogo?.let { if (cachedThemedLogoHue == targetHue) return it }
 
-        val src = BitmapFactory.decodeResource(resources, R.drawable.cloudpad_logo)
+        val src = BitmapFactory.decodeResource(resources, R.drawable.nobostation_logo)
         val out = src.copy(Bitmap.Config.ARGB_8888, true)
         val pixels = IntArray(out.width * out.height)
         out.getPixels(pixels, 0, out.width, 0, 0, out.width, out.height)

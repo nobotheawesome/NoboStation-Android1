@@ -115,14 +115,14 @@ class StreamSession(connectInfo: ConnectInfo, val logManager: LogManager, val lo
 		if(wifiLock == null)
 		{
 			@Suppress("DEPRECATION")
-			wifiLock = wifiManager.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "CloudPad:streaming").apply {
+			wifiLock = wifiManager.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "NoboStation:streaming").apply {
 				setReferenceCounted(false)
 				acquire()
 			}
 		}
 		if(wifiLowLatencyLock == null && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q)
 		{
-			wifiLowLatencyLock = wifiManager.createWifiLock(WifiManager.WIFI_MODE_FULL_LOW_LATENCY, "CloudPad:lowlatency").apply {
+			wifiLowLatencyLock = wifiManager.createWifiLock(WifiManager.WIFI_MODE_FULL_LOW_LATENCY, "NoboStation:lowlatency").apply {
 				setReferenceCounted(false)
 				acquire()
 			}

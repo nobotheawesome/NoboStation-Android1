@@ -249,7 +249,7 @@ class TrophyMatcherTest {
 
     @Test
     fun `matches when the catalogue title drops a mid-title word Sony's trophy title includes`() {
-        // Regression test (actual reported bug): CloudPad's PS3 catalogue lists this game as
+        // Regression test (actual reported bug): NoboStation's PS3 catalogue lists this game as
         // "Ratchet & Clank: Nexus", but Sony's own trophy title is "Ratchet & Clank: Into the
         // Nexus" — "Into the" is inserted in the *middle*, not appended/truncated at either
         // end, so a plain substring check can't bridge it and previously fell back to the

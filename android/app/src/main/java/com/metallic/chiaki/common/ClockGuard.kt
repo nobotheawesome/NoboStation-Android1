@@ -31,7 +31,7 @@ import java.util.TimeZone
 import kotlin.math.abs
 
 /**
- * Stops CloudPad being used with a manually changed device date. When automatic date & time is
+ * Stops NoboStation being used with a manually changed device date. When automatic date & time is
  * off and the device's date differs from the real date (Sony's clock, or Android's network time),
  * a popup asks the user to set it back and the app closes. Checked on every activity resume and
  * whenever the system reports the clock changed, so it catches changes made while the app is open

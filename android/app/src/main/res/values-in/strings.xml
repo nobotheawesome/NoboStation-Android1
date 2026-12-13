@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Indonesian (Bahasa Indonesia). Keep in step with values/strings.xml; preference keys, URLs and the app name are intentionally not translated. -->
 <resources>
-    <string name="title_main">CloudPad</string>
+    <string name="title_main">NoboStation</string>
     <string name="title_settings">Pengaturan</string>
     <string name="tab_remote_play">Remote Play</string>
     <string name="tab_cloud_play">Cloud Play</string>
@@ -68,10 +68,10 @@
     <string name="cloud_no_games_found">Tidak ada game ditemukan</string>
     <string name="cloud_refresh_games_list_button">Segarkan Daftar Game</string>
     <string name="disclaimer_title">Penafian</string>
-    <string name="disclaimer_message">CloudPad masih dalam tahap pengembangan. Anda bertanggung jawab untuk memastikan bahwa:\n\n• Anda memiliki langganan PS Plus Premium yang aktif.\n• Streaming cloud tersedia di wilayah Anda.\n• Game PS5 yang Anda beli atau sudah Anda miliki mendukung streaming cloud.\n\nJika ragu, periksa PlayStation Store atau aplikasi resmi PlayStation App untuk melihat apakah sebuah game mendukung streaming cloud di wilayah Anda.</string>
-    <string name="disclaimer_account_risk"><b>Gunakan dengan risiko Anda sendiri: akun PSN Anda dapat terdampak.</b> CloudPad adalah aplikasi tidak resmi yang tidak dibuat atau disetujui oleh Sony. Ketentuan layanan Sony tidak mengizinkan perangkat lunak tidak resmi, sehingga Sony dapat membatasi, menangguhkan, atau memblokir akun yang menggunakan CloudPad, atau membuat aplikasi berhenti berfungsi kapan saja. Jika kehilangan akun Anda akan menjadi masalah serius, jangan gunakan CloudPad dengan akun tersebut; gunakan aplikasi atau perangkat resmi Sony. Dengan terus menggunakan CloudPad, Anda menerima risiko ini.</string>
-    <string name="disclaimer_responsible_use"><b>Untuk mengurangi risiko akun, gunakan hanya akun PSN Anda sendiri; jangan berbagi akun atau masuk dengan akun orang lain. Jangan gunakan CloudPad untuk menghindari pembatasan wilayah, langganan, atau tanggal rilis, seperti mencoba memainkan game yang dipesan di muka sebelum dirilis.</b></string>
-    <string name="psn_login_account_risk">Menggunakan CloudPad dapat membuat akun PSN ini berisiko dibatasi atau diblokir. Lihat penafian yang ditampilkan saat CloudPad dimulai. Dengan masuk, Anda menerima risiko ini.</string>
+    <string name="disclaimer_message">NoboStation masih dalam tahap pengembangan. Anda bertanggung jawab untuk memastikan bahwa:\n\n• Anda memiliki langganan PS Plus Premium yang aktif.\n• Streaming cloud tersedia di wilayah Anda.\n• Game PS5 yang Anda beli atau sudah Anda miliki mendukung streaming cloud.\n\nJika ragu, periksa PlayStation Store atau aplikasi resmi PlayStation App untuk melihat apakah sebuah game mendukung streaming cloud di wilayah Anda.</string>
+    <string name="disclaimer_account_risk"><b>Gunakan dengan risiko Anda sendiri: akun PSN Anda dapat terdampak.</b> NoboStation adalah aplikasi tidak resmi yang tidak dibuat atau disetujui oleh Sony. Ketentuan layanan Sony tidak mengizinkan perangkat lunak tidak resmi, sehingga Sony dapat membatasi, menangguhkan, atau memblokir akun yang menggunakan NoboStation, atau membuat aplikasi berhenti berfungsi kapan saja. Jika kehilangan akun Anda akan menjadi masalah serius, jangan gunakan NoboStation dengan akun tersebut; gunakan aplikasi atau perangkat resmi Sony. Dengan terus menggunakan NoboStation, Anda menerima risiko ini.</string>
+    <string name="disclaimer_responsible_use"><b>Untuk mengurangi risiko akun, gunakan hanya akun PSN Anda sendiri; jangan berbagi akun atau masuk dengan akun orang lain. Jangan gunakan NoboStation untuk menghindari pembatasan wilayah, langganan, atau tanggal rilis, seperti mencoba memainkan game yang dipesan di muka sebelum dirilis.</b></string>
+    <string name="psn_login_account_risk">Menggunakan NoboStation dapat membuat akun PSN ini berisiko dibatasi atau diblokir. Lihat penafian yang ditampilkan saat NoboStation dimulai. Dengan masuk, Anda menerima risiko ini.</string>
     <string name="cloud_starting_allocation">Memulai alokasi...</string>
     <string name="cloud_streaming_unavailable_title">Streaming Tidak Tersedia</string>
     <string name="cloud_streaming_unavailable_psnow_message">Pastikan Anda memiliki langganan PS Plus Premium dan streaming PS Now tersedia di wilayah Anda</string>
@@ -138,9 +138,9 @@
     <string name="regist_option_ps4_ge_8">Gen 4 ≥ 8.0</string>
     <string name="regist_option_ps5">Gen 5</string>
     <string name="regist_psn_account_id_help">Untuk cara mendapatkan Account ID Anda, lihat</string>
-    <string name="regist_psn_account_id_help_cloudpad">atau jika Anda masuk melalui CloudPad, gunakan tombol di bawah untuk mendapatkan Account ID Anda</string>
+    <string name="regist_psn_account_id_help_nobostation">atau jika Anda masuk melalui NoboStation, gunakan tombol di bawah untuk mendapatkan Account ID Anda</string>
     <string name="action_obtain_account_id">Dapatkan Account ID</string>
-    <string name="regist_obtain_account_id_not_logged_in">Silakan masuk melalui CloudPad (Cloud Play) terlebih dahulu untuk mendapatkan Account ID Anda dengan cara ini</string>
+    <string name="regist_obtain_account_id_not_logged_in">Silakan masuk melalui NoboStation (Cloud Play) terlebih dahulu untuk mendapatkan Account ID Anda dengan cara ini</string>
     <string name="hint_regist_psn_online_id">Online ID (nama pengguna, peka huruf besar/kecil)</string>
     <string name="hint_regist_psn_account_id">Account ID (8 byte, base64)</string>
     <string name="hint_regist_pin">PIN</string>
@@ -186,7 +186,7 @@
     <string name="preferences_import_settings_title">Impor Pengaturan</string>
     <string name="preferences_import_settings_summary">Impor pengaturan dari JSON</string>
     <string name="preferences_category_title_about">Tentang</string>
-    <string name="preferences_app_version_title">Versi Aplikasi CloudPad</string>
+    <string name="preferences_app_version_title">Versi Aplikasi NoboStation</string>
     <string name="preferences_view_license_title">Perjanjian Lisensi</string>
     <string name="preferences_view_license_summary">Lihat ketentuan lisensi dan penafian</string>
     <string name="preferences_icon_key_streamable_title">Game terverifikasi dapat di-stream</string>
@@ -312,7 +312,7 @@
     <string name="quick_settings_trophies_tab_description">Trofi</string>
     <string name="quick_settings_trophies_header_label">Segarkan Daftar Trofi</string>
     <string name="quick_settings_trophies_refresh">Segarkan trofi</string>
-    <string name="quick_settings_trophies_empty">Data trofi untuk %1$s tidak dapat diambil. Jalankan game dan biarkan data trofi disinkronkan.\n\nIni dapat memakan waktu sekitar 5-10 menit selama sesi. Setelah itu Anda dapat menyegarkan daftar trofi dan data trofi akan muncul.\n\nJika data trofi masih belum ada, silakan buat isu di repositori GitHub CloudPad agar dapat diperiksa</string>
+    <string name="quick_settings_trophies_empty">Data trofi untuk %1$s tidak dapat diambil. Jalankan game dan biarkan data trofi disinkronkan.\n\nIni dapat memakan waktu sekitar 5-10 menit selama sesi. Setelah itu Anda dapat menyegarkan daftar trofi dan data trofi akan muncul.\n\nJika data trofi masih belum ada, silakan buat isu di repositori GitHub NoboStation agar dapat diperiksa</string>
     <string name="trophy_achieved_count_format">%1$d/%2$d Trofi Diraih</string>
     <string name="trophy_refresh_content_description">Segarkan trofi</string>
     <string name="trophy_sort_content_description">Urutkan trofi</string>
@@ -450,7 +450,7 @@
     <string name="display_host_ready">Siap</string>
     <string name="display_host_asleep">Tidur</string>
     <string name="display_host_offline">Offline</string>
-    <string name="psn_login_activity_title">Masuk ke CloudPad</string>
+    <string name="psn_login_activity_title">Masuk ke NoboStation</string>
     <string name="psn_login_npsso_hint">Tempel nilai npsso di sini</string>
     <string name="psn_login_obtain_npsso_button">Ambil Token NPSSO</string>
     <string name="psn_login_finalise_button">Selesaikan proses masuk</string>
@@ -592,14 +592,14 @@
         <item quantity="other">%1$d game</item>
     </plurals>
     <string name="update_available_title">Pembaruan Tersedia</string>
-    <string name="update_available_message">CloudPad %1$s sudah tersedia. Anda menggunakan versi %2$s.</string>
+    <string name="update_available_message">NoboStation %1$s sudah tersedia. Anda menggunakan versi %2$s.</string>
     <string name="update_available_whats_new">Yang baru:</string>
     <string name="update_available_later">Nanti</string>
     <string name="update_required_title">Pembaruan Diperlukan</string>
-    <string name="update_required_message">Versi CloudPad ini (%1$s) tidak lagi didukung. Perbarui ke versi %2$s atau yang lebih baru untuk terus menggunakan aplikasi.</string>
+    <string name="update_required_message">Versi NoboStation ini (%1$s) tidak lagi didukung. Perbarui ke versi %2$s atau yang lebih baru untuk terus menggunakan aplikasi.</string>
     <string name="update_required_button">Perbarui</string>
     <string name="version_check_failed_title">Tidak Dapat Memeriksa Pembaruan</string>
-    <string name="version_check_failed_message">CloudPad tidak dapat memeriksa pembaruan terbaru. Periksa koneksi internet Anda dan coba lagi. Jika masalah berlanjut, GitHub mungkin sedang tidak tersedia, jadi coba lagi nanti.</string>
+    <string name="version_check_failed_message">NoboStation tidak dapat memeriksa pembaruan terbaru. Periksa koneksi internet Anda dan coba lagi. Jika masalah berlanjut, GitHub mungkin sedang tidak tersedia, jadi coba lagi nanti.</string>
     <string name="clock_wrong_date_title">Tanggal Salah</string>
     <string name="clock_wrong_date_message">Ubah kembali tanggal ke tanggal hari ini dan buka ulang aplikasi</string>
     <string name="cloud_not_released_title">Belum Dirilis</string>

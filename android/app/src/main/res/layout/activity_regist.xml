@@ -124,11 +124,11 @@
                 android:textAppearance="?attr/textAppearanceBody1"/>
 
             <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/psnAccountIdHelpCloudPadTextView"
+                android:id="@+id/psnAccountIdHelpNoboStationTextView"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:layout_constraintTop_toBottomOf="@id/psnAccountIdHelpURLTextView"
-                android:text="@string/regist_psn_account_id_help_cloudpad"
+                android:text="@string/regist_psn_account_id_help_nobostation"
                 android:gravity="center_horizontal"
                 android:textAppearance="?attr/textAppearanceBody1"
                 android:alpha="0.6"
@@ -138,7 +138,7 @@
                 android:id="@+id/obtainAccountIdButton"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:layout_constraintTop_toBottomOf="@id/psnAccountIdHelpCloudPadTextView"
+                app:layout_constraintTop_toBottomOf="@id/psnAccountIdHelpNoboStationTextView"
                 style="@style/MageTheme.Button.Secondary"
                 android:text="@string/action_obtain_account_id"
                 android:layout_marginTop="8dp"/>
@@ -148,7 +148,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:visibility="visible"
-                app:constraint_referenced_ids="psnAccountIdHelpTextView,psnAccountIdHelpURLTextView,psnAccountIdHelpCloudPadTextView,obtainAccountIdButton"/>
+                app:constraint_referenced_ids="psnAccountIdHelpTextView,psnAccountIdHelpURLTextView,psnAccountIdHelpNoboStationTextView,obtainAccountIdButton"/>
 
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/psnIdTextInputLayout"
