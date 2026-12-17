@@ -59,4 +59,26 @@ class UpdateNotifierTest {
         assertNull(UpdateNotifier.newerRelease("0.1.63", release))
         assertNull(UpdateNotifier.newerRelease("0.1.61", null))
     }
+
+    @Test
+    fun `finds the APK attached to the release`() {
+        val assets = org.json.JSONArray()
+            .put(JSONObject().put("name", "nobostation-icon.png").put("browser_download_url", "https://example.com/icon.png").put("size", 5))
+            .put(JSONObject().put("name", "nobostation-android.apk").put("browser_download_url", "https://example.com/nobostation-android.apk").put("size", 1234))
+        val release = UpdateNotifier.parseRelease(releaseJson("v0.1.62").put("assets", assets))!!
+        assertEquals("https://example.com/nobostation-android.apk", release.apkUrl)
+        assertEquals(1234L, release.apkSize)
+    }
+
+    @Test
+    fun `a release without an APK has no download`() {
+        assertNull(UpdateNotifier.parseRelease(releaseJson("v0.1.62"))!!.apkUrl)
+    }
+
+    @Test
+    fun `an APK that is not served over https is ignored`() {
+        val assets = org.json.JSONArray()
+            .put(JSONObject().put("name", "nobostation-android.apk").put("browser_download_url", "http://example.com/a.apk").put("size", 1))
+        assertNull(UpdateNotifier.parseRelease(releaseJson("v0.1.62").put("assets", assets))!!.apkUrl)
+    }
 }

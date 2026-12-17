@@ -194,7 +194,31 @@ object VersionGuard
 			.setTitle(R.string.update_required_title)
 			.setMessage(activity.getString(R.string.update_required_message, currentVersion, minimumVersion))
 			.setCancelable(false)
-			.setPositiveButton(R.string.update_required_button) { _, _ ->
+			.setPositiveButton(R.string.update_required_button, null)
+			.show()
+			.also { shown ->
+				// Overridden after show() so the dialog stays up (and keeps blocking the app) while
+				// the update downloads; it only goes away when the new version replaces the app.
+				shown.getButton(AlertDialog.BUTTON_POSITIVE)?.setOnClickListener { startRequiredUpdate(activity) }
+			}
+	}
+
+	private var fetchingUpdate = false
+
+	/** Downloads and installs the latest release in-app; if there's no APK to be found (or the
+	 *  lookup fails), falls back to the old behaviour of opening the update page and exiting. */
+	private fun startRequiredUpdate(activity: Activity)
+	{
+		if (fetchingUpdate) return
+		fetchingUpdate = true
+		scope.launch {
+			val release = try { UpdateNotifier.fetchLatest() } finally { fetchingUpdate = false }
+			if (release?.apkUrl != null && !activity.isFinishing && !activity.isDestroyed)
+			{
+				ApkUpdater.start(activity, release, updateUrl)
+			}
+			else
+			{
 				try
 				{
 					activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(updateUrl)))
@@ -206,6 +230,6 @@ object VersionGuard
 				activity.finishAffinity()
 				Process.killProcess(Process.myPid())
 			}
-			.show()
+		}
 	}
 }

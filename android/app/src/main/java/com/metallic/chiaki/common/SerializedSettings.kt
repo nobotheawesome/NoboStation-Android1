@@ -13,6 +13,8 @@ import androidx.room.*
 import com.metallic.chiaki.common.ext.alertDialogBuilder
 import com.pylux.stream.R
 import com.metallic.chiaki.lib.Target
+import com.metallic.chiaki.touchcontrols.TouchControl
+import com.metallic.chiaki.touchcontrols.TouchControlStyle
 import com.squareup.moshi.*
 import io.reactivex.Completable
 import io.reactivex.Flowable
@@ -63,15 +65,28 @@ class SerializedManualHost(
 	@Json(name = "server_mac") val serverMac: MacAddress?
 )
 
+/** One on-screen button's saved layout (size, transparency, position, "always visible"). */
+@JsonClass(generateAdapter = true)
+class SerializedTouchControl(
+	@Json(name = "name") val name: String,
+	@Json(name = "size_percent") val sizePercent: Int,
+	@Json(name = "opacity_percent") val opacityPercent: Int,
+	@Json(name = "offset_x_permille") val offsetXPermille: Int,
+	@Json(name = "offset_y_permille") val offsetYPermille: Int,
+	@Json(name = "always_show") val alwaysShow: Boolean
+)
+
 @JsonClass(generateAdapter = true)
 data class SerializedSettings(
 	@Json(name = "registered_hosts") val registeredHosts: List<SerializedRegisteredHost>,
-	@Json(name = "manual_hosts") val manualHosts: List<SerializedManualHost>
+	@Json(name = "manual_hosts") val manualHosts: List<SerializedManualHost>,
+	// Absent in exports made before layouts were included; null then means "leave the layout alone".
+	@Json(name = "touch_controls") val touchControls: List<SerializedTouchControl>? = null
 )
 {
 	companion object
 	{
-		fun fromDatabase(db: AppDatabase) = Singles.zip(
+		fun fromDatabase(db: AppDatabase, touchControls: List<SerializedTouchControl>? = null) = Singles.zip(
 			db.registeredHostDao().getAll().firstOrError(),
 			db.manualHostDao().getAll().firstOrError()
 		) { registeredHosts, manualHosts ->
@@ -84,7 +99,8 @@ data class SerializedSettings(
 							registeredHosts.firstOrNull { it.id == registeredHostId }
 						}?.serverMac
 					)
-				})
+				},
+				touchControls)
 		}
 	}
 }
@@ -111,7 +127,7 @@ private const val KEY_VERSION = "version"
 private const val VERSION = 2
 private const val KEY_SETTINGS = "settings"
 
-fun exportAllSettings(db: AppDatabase) = SerializedSettings.fromDatabase(db)
+fun exportAllSettings(db: AppDatabase, touchControls: List<SerializedTouchControl>? = null) = SerializedSettings.fromDatabase(db, touchControls)
 	.subscribeOn(Schedulers.io())
 	.map {
 		val buffer = Buffer()
@@ -134,7 +150,7 @@ fun exportAndShareAllSettings(activity: Activity): Disposable
 	val dir = File(activity.cacheDir, "export_settings")
 	dir.mkdirs()
 	val file = File(dir, "chiaki-settings.json")
-	return exportAllSettings(db)
+	return exportAllSettings(db, currentTouchControls(activity))
 		.map {
 			file.writeText(it, Charsets.UTF_8)
 			file
@@ -150,6 +166,37 @@ fun exportAndShareAllSettings(activity: Activity): Disposable
 				activity.startActivity(Intent.createChooser(it, activity.getString(R.string.action_share_log)))
 			}
 		}
+}
+
+/** The saved size/transparency/position of every on-screen button, for the settings export. */
+private fun currentTouchControls(activity: Activity): List<SerializedTouchControl>
+{
+	val preferences = Preferences(activity)
+	return TouchControl.values().map { control ->
+		val style = preferences.touchControlStyle(control)
+		SerializedTouchControl(
+			control.name,
+			style.sizePercent,
+			style.opacityPercent,
+			style.offsetXPermille,
+			style.offsetYPermille,
+			style.alwaysShow
+		)
+	}
+}
+
+/** Restores an exported on-screen button layout; buttons this version doesn't know are skipped. */
+private fun applyTouchControls(activity: Activity, saved: List<SerializedTouchControl>)
+{
+	val preferences = Preferences(activity)
+	for (item in saved)
+	{
+		val control = TouchControl.values().firstOrNull { it.name == item.name } ?: continue
+		preferences.setTouchControlStyle(
+			control,
+			TouchControlStyle(item.sizePercent, item.opacityPercent, item.offsetXPermille.coerceIn(-1000, 1000), item.offsetYPermille.coerceIn(-1000, 1000), item.alwaysShow)
+		)
+	}
 }
 
 fun importSettingsFromUri(activity: Activity, uri: Uri, disposable: CompositeDisposable)
@@ -215,6 +262,7 @@ fun importSettingsFromUri(activity: Activity, uri: Uri, disposable: CompositeDis
 			.setTitle(R.string.alert_title_import)
 			.setNegativeButton(R.string.action_import_cancel) { _, _ ->  }
 			.setPositiveButton(R.string.action_import_import) { _, _ ->
+				settings.touchControls?.let { applyTouchControls(activity, it) }
 				getDatabase(activity).importDao()
 					.importCompletable(settings)
 					.subscribeOn(Schedulers.io())

@@ -3,8 +3,6 @@
 package com.metallic.chiaki.common
 
 import android.app.Activity
-import android.content.Intent
-import android.net.Uri
 import android.util.Log
 import com.metallic.chiaki.cloudplay.api.HttpClient
 import com.metallic.chiaki.common.ext.alertDialogBuilder
@@ -26,9 +24,17 @@ object UpdateNotifier
 	private val LATEST_RELEASE_API = "https://api.github.com/repos/${BuildConfig.GITHUB_REPO}/releases/latest"
 	private val DEFAULT_RELEASE_URL = "https://github.com/${BuildConfig.GITHUB_REPO}/releases/latest"
 
-	data class Release(val version: String, val url: String, val notes: List<String>)
+	/** [apkUrl]/[apkSize] describe the release's attached APK (null/0 when it has none), which
+	 *  ApkUpdater downloads and installs; [url] is the release page, the fallback. */
+	data class Release(
+		val version: String,
+		val url: String,
+		val notes: List<String>,
+		val apkUrl: String? = null,
+		val apkSize: Long = 0L
+	)
 
-	/** What came of this launch's prompt: none shown, "Later", or "Update" (left for GitHub). */
+	/** What came of this launch's prompt: none shown, "Later", or "Update" (downloaded and installed in-app). */
 	enum class Decision { NONE, LATER, UPDATE }
 
 	private val decision = CompletableDeferred<Decision>()
@@ -71,14 +77,33 @@ object UpdateNotifier
 		val tag = json.optString("tag_name", "").removePrefix("v").trim()
 		if (tag.isEmpty() || json.optBoolean("draft", false) || json.optBoolean("prerelease", false)) return null
 		val url = json.optString("html_url", "").ifBlank { DEFAULT_RELEASE_URL }
-		return Release(tag, url, parseUpdateNotes(json.optString("body", "")))
+		var apkUrl: String? = null
+		var apkSize = 0L
+		val assets = json.optJSONArray("assets")
+		if (assets != null)
+		{
+			for (i in 0 until assets.length())
+			{
+				val asset = assets.optJSONObject(i) ?: continue
+				val name = asset.optString("name", "")
+				val downloadUrl = asset.optString("browser_download_url", "")
+				if (!name.endsWith(".apk", ignoreCase = true) || !downloadUrl.startsWith("https://")) continue
+				// Prefer the app's own APK if a release ever carries more than one.
+				if (apkUrl == null || name == "nobostation-android.apk")
+				{
+					apkUrl = downloadUrl
+					apkSize = asset.optLong("size", 0L)
+				}
+			}
+		}
+		return Release(tag, url, parseUpdateNotes(json.optString("body", "")), apkUrl, apkSize)
 	}
 
 	/** Newer release than [current], or null (also null if either version doesn't parse). */
 	fun newerRelease(current: String, release: Release?): Release? =
 		release?.takeIf { VersionGuard.compareVersions(it.version, current)?.let { c -> c > 0 } == true }
 
-	private suspend fun fetchLatest(): Release? = withContext(Dispatchers.IO) {
+	suspend fun fetchLatest(): Release? = withContext(Dispatchers.IO) {
 		try
 		{
 			val response = HttpClient.get(LATEST_RELEASE_API, mapOf("Accept" to "application/vnd.github+json"), timeoutMs = 5000)
@@ -97,6 +122,20 @@ object UpdateNotifier
 	 * other launch dialogs after it without stacking them.
 	 */
 	suspend fun checkAndPrompt(activity: Activity, onDone: () -> Unit)
+	{
+		try
+		{
+			doCheckAndPrompt(activity, onDone)
+		}
+		catch (e: kotlinx.coroutines.CancellationException)
+		{
+			// Never leave game launches waiting on a prompt that will not come.
+			decision.complete(Decision.NONE)
+			throw e
+		}
+	}
+
+	private suspend fun doCheckAndPrompt(activity: Activity, onDone: () -> Unit)
 	{
 		val current = BuildConfig.NOBOSTATION_RELEASE_VERSION
 		// Wait for this launch's required-update check first: with an out-of-date saved minimum
@@ -132,8 +171,7 @@ object UpdateNotifier
 			.setCancelable(false)
 			.setPositiveButton(R.string.update_required_button) { _, _ ->
 				decision.complete(Decision.UPDATE)
-				try { activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(release.url))) }
-				catch (e: Exception) { Log.w(TAG, "Couldn't open release page", e) }
+				ApkUpdater.start(activity, release, release.url)
 				onDone()
 			}
 			.setNegativeButton(R.string.update_available_later) { _, _ ->

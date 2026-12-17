@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the in-app updater (ApkUpdater). English only on purpose: other languages fall back to these. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="update_downloading_title">Downloading update</string>
+    <string name="update_downloading_message">Downloading NoboStation %1$s…</string>
+    <string name="update_allow_installs_title">Allow installing updates</string>
+    <string name="update_allow_installs_message">To install updates itself, NoboStation needs Android\'s \"Install unknown apps\" permission. Tap Open settings, switch on \"Allow from this source\", then come back and the update will start.</string>
+    <string name="update_open_settings">Open settings</string>
+    <string name="update_failed_title">Update failed</string>
+    <string name="update_failed_message">The update couldn\'t be downloaded or installed (%1$s). You can download it from the release page instead.</string>
+    <string name="update_open_release_page">Open release page</string>
+</resources>
