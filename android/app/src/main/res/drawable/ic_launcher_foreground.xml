@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Adaptive-icon foreground layer, 108x108dp.
+  Artwork is scaled to 0.1681x and centred so that it sits inside the 66dp safe circle
+  (and therefore inside the central 72x72dp window) of every launcher mask.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Signal arc (outer) -->
+    <path
+        android:pathData="M 42.231 31.119 C 48.788 25.907 59.213 25.907 65.77 31.119"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2.186"
+        android:strokeLineCap="round" />
+
+    <!-- Signal arc (inner) -->
+    <path
+        android:pathData="M 46.939 35.826 C 50.974 32.464 57.027 32.464 61.062 35.826"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2.522"
+        android:strokeLineCap="round" />
+
+    <!-- Controller body with D-pad and button cut-outs (needs even-odd fill; API 24+) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M 34.833 44.569 C 34.833 40.87 37.523 38.18 41.222 38.18 H 46.603 C 48.62 38.18 49.965 39.021 50.974 40.702 L 57.363 52.304 V 41.543 C 57.363 39.694 58.876 38.18 60.726 38.18 H 66.779 C 70.478 38.18 73.168 40.87 73.168 44.569 L 75.522 68.108 C 76.194 73.488 71.15 77.187 66.106 74.665 L 60.053 71.639 C 58.372 70.798 57.363 69.285 57.363 67.436 V 63.064 L 50.638 50.958 V 67.436 C 50.638 69.285 49.629 70.798 47.948 71.639 L 41.895 74.665 C 36.851 77.187 31.807 73.488 32.479 68.108 Z M 37.86 59.029 H 40.214 V 56.675 H 42.567 V 59.029 H 44.921 V 61.383 H 42.567 V 63.737 H 40.214 V 61.383 H 37.86 Z M 68.46 56.339 A 1.681 1.681 0 1 0 68.46 59.701 A 1.681 1.681 0 1 0 68.46 56.339 Z M 64.761 60.71 A 1.681499 1.681499 0 1 0 64.761 64.073 A 1.681499 1.681499 0 1 0 64.761 60.71 Z" />
+</vector>
