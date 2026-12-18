@@ -17,6 +17,7 @@ import com.metallic.chiaki.common.DiscoveredDisplayHost
 import com.metallic.chiaki.common.DisplayHost
 import com.metallic.chiaki.common.ManualDisplayHost
 import com.metallic.chiaki.common.PsnDisplayHost
+import com.metallic.chiaki.common.SavedDisplayHost
 import com.metallic.chiaki.common.ext.inflate
 import com.metallic.chiaki.common.ext.enableFocusableInTouchModeForTv
 import com.pylux.stream.databinding.ItemDisplayHostBinding
@@ -133,7 +134,11 @@ class DisplayHostRecyclerViewAdapter(
 			else
 			{
 				// For local/manual hosts: show address and MAC on left, state on right
-				it.hostTextView.text = context.getString(R.string.display_host_host, host.host)
+				it.hostTextView.text =
+					if(host is SavedDisplayHost)
+						host.name ?: context.getString(R.string.display_host_remote_console)
+					else
+						context.getString(R.string.display_host_host, host.host)
 				it.hostTextView.setTextColor(android.graphics.Color.parseColor("#FFFFFF"))
 				it.hostTextView.textSize = 15f
 
@@ -209,7 +214,7 @@ class DisplayHostRecyclerViewAdapter(
 					else -> R.drawable.ic_console
 				}
 			)
-			val canWakeup = host.registeredHost != null
+			val canWakeup = host.registeredHost != null && host !is SavedDisplayHost
 			val canEditDelete = host is ManualDisplayHost
 
 			val showHostOverflowMenu = {

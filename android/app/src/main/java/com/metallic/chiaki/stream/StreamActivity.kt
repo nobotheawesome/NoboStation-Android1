@@ -15,6 +15,7 @@ import android.util.Log
 import android.util.Rational
 import android.util.TypedValue
 import android.view.*
+import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.PopupWindow
@@ -28,6 +29,7 @@ import androidx.lifecycle.*
 import androidx.lifecycle.lifecycleScope
 
 import com.pylux.stream.R
+import com.metallic.chiaki.common.ConsolePinStore
 import com.metallic.chiaki.common.Preferences
 import com.metallic.chiaki.common.ext.applyFocusHighlight
 import com.metallic.chiaki.common.ext.viewModelFactory
@@ -58,6 +60,10 @@ class StreamActivity : AppCompatActivity(), View.OnSystemUiVisibilityChangeListe
 	companion object
 	{
 		const val EXTRA_CONNECT_INFO = "connect_info"
+		/** Which registered console this Remote Play session is for (its MAC) and what to call it —
+		 *  only used to remember that console's login PIN (see ConsolePinStore). Absent for cloud sessions. */
+		const val EXTRA_CONSOLE_ID = "console_id"
+		const val EXTRA_CONSOLE_NAME = "console_name"
 		/** Cover art URL for the Quick Settings panel's "Current game" header — only ever set
 		 *  by cloud-streaming launch paths (CloudPlayFragment); absent for Remote Play, where
 		 *  that header is hidden entirely. */
@@ -693,6 +699,8 @@ class StreamActivity : AppCompatActivity(), View.OnSystemUiVisibilityChangeListe
 	}
 
 	private var dialogContents: DialogContents? = null
+	/** True once this session has already typed in a saved console PIN, so a rejected one falls through to the dialog instead of looping. */
+	private var savedPinTried = false
 	private var dialog: AlertDialog? = null
 		set(value)
 		{
@@ -848,12 +856,27 @@ class StreamActivity : AppCompatActivity(), View.OnSystemUiVisibilityChangeListe
 			is StreamStateLoginPinRequest ->
 			{
 				flushStreamTimeSegment()
-				if(dialogContents != PinRequestDialog)
+				val consoleId = intent.getStringExtra(EXTRA_CONSOLE_ID)
+				val consoleName = intent.getStringExtra(EXTRA_CONSOLE_NAME).orEmpty()
+				val pinStore = ConsolePinStore(this@StreamActivity)
+				if(consoleId != null && state.pinIncorrect)
+					pinStore.forget(consoleId) // the saved PIN is wrong now; ask for the right one
+				// A PIN saved for this console is typed in once; if the console rejects it, the
+				// dialog below takes over instead of retrying in a loop.
+				val savedPin = if(consoleId != null && !state.pinIncorrect && !savedPinTried) pinStore.getPin(consoleId) else null
+				if(savedPin != null)
+				{
+					savedPinTried = true
+					viewModel.session.setLoginPin(savedPin)
+				}
+				else if(dialogContents != PinRequestDialog)
 				{
 					dialog?.dismiss()
 
 					val view = layoutInflater.inflate(R.layout.dialog_login_pin, null)
 					val pinEditText = view.findViewById<EditText>(R.id.pinEditText)
+					val rememberCheckBox = view.findViewById<CheckBox>(R.id.rememberPinCheckBox)
+					rememberCheckBox.visibility = if(consoleId != null) View.VISIBLE else View.GONE
 
 					val dialog = alertDialogBuilder()
 						.setMessage(
@@ -864,7 +887,10 @@ class StreamActivity : AppCompatActivity(), View.OnSystemUiVisibilityChangeListe
 						.setView(view)
 						.setPositiveButton(R.string.action_login_pin_connect) { _, _ ->
 							dialog = null
-							viewModel.session.setLoginPin(pinEditText.text.toString())
+							val enteredPin = pinEditText.text.toString()
+							if(consoleId != null && rememberCheckBox.isChecked && enteredPin.isNotEmpty())
+								pinStore.savePin(consoleId, consoleName.ifEmpty { consoleId }, enteredPin)
+							viewModel.session.setLoginPin(enteredPin)
 						}
 						.setOnCancelListener {
 							dialog = null

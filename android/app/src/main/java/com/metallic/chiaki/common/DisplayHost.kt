@@ -102,3 +102,25 @@ class PsnDisplayHost(
 
 	override fun toString() = "PsnDisplayHost{${registeredHost}, ${psnHost}, confirmedOffline=$confirmedOffline}"
 }
+
+/**
+ * A console you've registered that isn't being seen right now (not on the local network, and not
+ * listed by PSN either). Kept on the list so the console doesn't just vanish: it reads Offline
+ * until discovery finds it again, at which point it turns into an ordinary discovered tile.
+ */
+class SavedDisplayHost(
+	override val registeredHost: RegisteredHost
+): DisplayHost()
+{
+	override val host get() = ""
+	override val name get() = registeredHost.serverNickname
+	override val id get() = registeredHost.serverMac.toString()
+	override val isPS5 get() = registeredHost.target.isPS5
+
+	override fun equals(other: Any?): Boolean =
+		other is SavedDisplayHost && other.registeredHost == registeredHost
+
+	override fun hashCode() = registeredHost.hashCode()
+
+	override fun toString() = "SavedDisplayHost{${registeredHost}}"
+}

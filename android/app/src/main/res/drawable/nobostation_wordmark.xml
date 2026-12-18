@@ -1,11 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- NoboStation wordmark: controller icon in the theme's neon blue, lettering in white.
-     Drawn from the supplied SVG (880 x 200). -->
+     Drawn from the supplied SVG (880 x 200), cropped to the artwork so it fills its space. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="880dp"
-    android:height="200dp"
-    android:viewportWidth="880"
-    android:viewportHeight="200">
+    android:width="848dp"
+    android:height="142dp"
+    android:viewportWidth="848"
+    android:viewportHeight="142">
+    <group
+        android:translateX="-14"
+        android:translateY="-10">
     <group
         android:translateX="-44"
         android:translateY="-24"
@@ -61,4 +64,5 @@
     <path
         android:fillColor="#FFFFFF"
         android:pathData="M 800 62 H 816 L 844 116 V 62 H 860 V 148 H 844 L 816 94 V 148 H 800 Z" />
+    </group>
 </vector>

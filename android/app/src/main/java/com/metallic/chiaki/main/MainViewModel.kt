@@ -326,7 +326,18 @@ class MainViewModel(val database: AppDatabase, val preferences: Preferences): Vi
 			for(h in psnDisplayHosts)
 				Log.i(TAG, "  PSN host: name=${h.name}, duid=${h.duid}, registered=${h.isRegistered}")
 
-			mediator.value = discovered + manual + psnDisplayHosts
+			// Registered consoles that nothing above is showing (not found on the network, not
+			// manual, not listed by PSN) stay on the list as Offline instead of disappearing.
+			val shownRegisteredIds = (
+				discovered.mapNotNull { it.registeredHost?.id } +
+				manual.mapNotNull { it.registeredHost?.id } +
+				psnDisplayHosts.mapNotNull { it.registeredHost?.id }
+			).toSet()
+			val savedDisplayHosts = registeredHosts
+				.filter { it.id !in shownRegisteredIds && it.serverNickname !in discoveredNicknames }
+				.map { SavedDisplayHost(it) }
+
+			mediator.value = discovered + manual + psnDisplayHosts + savedDisplayHosts
 		}
 
 		mediator.addSource(localDisplayHosts) { combine() }

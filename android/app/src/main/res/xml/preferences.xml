@@ -28,6 +28,12 @@
             app:summary="@string/preferences_edit_touch_controls_summary"
             app:icon="@drawable/ic_resolution"/>
 
+        <Preference
+            app:key="@string/preferences_console_pins_key"
+            app:title="@string/preferences_console_pins_title"
+            app:summary="@string/preferences_console_pins_summary"
+            app:icon="@drawable/ic_log"/>
+
         <ListPreference
             app:key="@string/preferences_app_language_key"
             app:title="@string/preferences_app_language_title"

@@ -324,6 +324,17 @@ class RemotePlayFragment : Fragment()
 	{
 		Log.i(TAG, "hostTriggered: type=${host.javaClass.simpleName}, name=${host.name}, host=${host.host}, registered=${host.isRegistered}")
 
+		// A saved (currently unseen) console has no address to connect to yet.
+		if(host is SavedDisplayHost)
+		{
+			Toast.makeText(
+				requireContext(),
+				getString(R.string.display_host_saved_offline_toast, host.name ?: getString(R.string.display_host_remote_console)),
+				Toast.LENGTH_LONG
+			).show()
+			return
+		}
+
 		// PSN host handling
 		if(host is PsnDisplayHost)
 		{
@@ -346,6 +357,8 @@ class RemotePlayFragment : Fragment()
 				)
 				Intent(requireContext(), StreamActivity::class.java).let {
 					it.putExtra(StreamActivity.EXTRA_CONNECT_INFO, connectInfo)
+					it.putExtra(StreamActivity.EXTRA_CONSOLE_ID, registeredHost.serverMac.toString())
+					it.putExtra(StreamActivity.EXTRA_CONSOLE_NAME, registeredHost.serverNickname ?: host.name ?: "")
 					startActivity(it)
 				}
 			}
@@ -539,6 +552,8 @@ class RemotePlayFragment : Fragment()
 			)
 			Intent(requireContext(), StreamActivity::class.java).let {
 				it.putExtra(StreamActivity.EXTRA_CONNECT_INFO, connectInfo)
+				it.putExtra(StreamActivity.EXTRA_CONSOLE_ID, registeredHost.serverMac.toString())
+				it.putExtra(StreamActivity.EXTRA_CONSOLE_NAME, registeredHost.serverNickname ?: host.name ?: "")
 				startActivity(it)
 			}
 		}

@@ -98,7 +98,7 @@
                 <ImageView
                     android:id="@+id/appTitle"
                     android:layout_width="0dp"
-                    android:layout_height="29dp"
+                    android:layout_height="32dp"
                     android:layout_toEndOf="@id/modeIsland"
                     android:layout_toStartOf="@id/actionIsland"
                     android:layout_centerVertical="true"

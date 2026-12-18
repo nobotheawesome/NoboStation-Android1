@@ -371,6 +371,10 @@ class SettingsFragment: PreferenceFragmentCompat(), TitleFragment
 
 		preferenceScreen.findPreference<Preference>(getString(R.string.preferences_export_settings_key))?.setOnPreferenceClickListener { exportSettings(); true }
 		preferenceScreen.findPreference<Preference>(getString(R.string.preferences_import_settings_key))?.setOnPreferenceClickListener { importSettings(); true }
+		preferenceScreen.findPreference<Preference>(getString(R.string.preferences_console_pins_key))?.setOnPreferenceClickListener {
+			ConsolePinsDialog.show(requireActivity())
+			true
+		}
 		preferenceScreen.findPreference<Preference>(getString(R.string.preferences_edit_touch_controls_key))?.setOnPreferenceClickListener {
 			startActivity(Intent(requireContext(), TouchControlsEditorActivity::class.java))
 			true
