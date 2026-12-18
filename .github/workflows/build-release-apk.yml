@@ -20,7 +20,9 @@ jobs:
   build-release:
     runs-on: ubuntu-latest
     env:
-      RELEASE_NOTES: |-
+      # Only used when a release has no commits to list (e.g. a manual re-run); normally the notes
+      # are built from the commit messages since the previous release (see "Compute version").
+      FALLBACK_NOTES: |-
         - Updates now download and install inside the app instead of sending you to GitHub.
         - Every release is signed with the same key and has a higher version number, so updates install over the old app without the "conflict with an existing package" error.
         - Exporting your settings now also saves your on-screen button layout, and importing restores it.
@@ -99,71 +101,30 @@ jobs:
         run: ./gradlew testDebugUnitTest
 
       # Every APK must carry the SAME signing key, or Android refuses to install a new one over an
-      # old one ("App not installed as package conflicts with an existing package"). An
-      # Actions runner is brand new each run, so the key has to live somewhere permanent:
-      #   1. the four PYLUX_KEYSTORE_* secrets, if you already set them up; otherwise
-      #   2. one secret, SIGNING_PASSPHRASE: the first build creates a key, encrypts it with that
-      #      passphrase and saves the encrypted file in the repo (signing/); later builds decrypt it.
-      # With neither, the build stops here rather than quietly using a throwaway key.
+      # old one ("App not installed as package conflicts with an existing package"). The key lives
+      # in the repository secrets; with any of them missing the build stops instead of quietly
+      # using a throwaway key.
       - name: Set up signing keystore
-        working-directory: android
         env:
-          KEYSTORE_BASE64: ${{ secrets.PYLUX_KEYSTORE_BASE64 }}
-          KEYSTORE_STORE_PASSWORD: ${{ secrets.PYLUX_KEYSTORE_STORE_PASSWORD }}
-          KEYSTORE_KEY_ALIAS: ${{ secrets.PYLUX_KEYSTORE_KEY_ALIAS }}
-          KEYSTORE_KEY_PASSWORD: ${{ secrets.PYLUX_KEYSTORE_KEY_PASSWORD }}
-          SIGNING_PASSPHRASE: ${{ secrets.SIGNING_PASSPHRASE }}
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          ENC_FILE="../signing/nobostation-release.jks.enc"
-          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_STORE_PASSWORD" ] && [ -n "$KEYSTORE_KEY_ALIAS" ] && [ -n "$KEYSTORE_KEY_PASSWORD" ]; then
-            echo "$KEYSTORE_BASE64" | base64 --decode > pylux-release.jks
-            STORE_PW="$KEYSTORE_STORE_PASSWORD"; KEY_ALIAS="$KEYSTORE_KEY_ALIAS"; KEY_PW="$KEYSTORE_KEY_PASSWORD"
-            echo "Using the PYLUX_KEYSTORE_* secrets"
-          elif [ -n "$SIGNING_PASSPHRASE" ]; then
-            if ! printf '%s' "$SIGNING_PASSPHRASE" | grep -Eq '^[A-Za-z0-9]{20,}$'; then
-              echo "::error::SIGNING_PASSPHRASE must be at least 20 characters, letters and digits only (it protects your app's signing key, which is stored encrypted in this repo). Change the secret and run the build again."
-              exit 1
-            fi
-            KEY_ALIAS="nobostation"; STORE_PW="$SIGNING_PASSPHRASE"; KEY_PW="$SIGNING_PASSPHRASE"
-            if [ -f "$ENC_FILE" ]; then
-              if ! openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -pass env:SIGNING_PASSPHRASE -in "$ENC_FILE" -out pylux-release.jks; then
-                echo "::error::Couldn't decrypt signing/nobostation-release.jks.enc: SIGNING_PASSPHRASE is not the one it was created with. Put the original passphrase back."
-                exit 1
-              fi
-              echo "Using the saved signing key"
-            else
-              keytool -genkeypair -storetype PKCS12 -keystore pylux-release.jks -alias "$KEY_ALIAS" \
-                -keyalg RSA -keysize 4096 -validity 36500 -dname "CN=NoboStation" \
-                -storepass "$STORE_PW" -keypass "$KEY_PW"
-              mkdir -p ../signing
-              openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -salt -pass env:SIGNING_PASSPHRASE -in pylux-release.jks -out "$ENC_FILE"
-              cd ..
-              git config user.name "github-actions[bot]"
-              git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-              git add signing/nobostation-release.jks.enc
-              git commit -m "Add encrypted release signing key"
-              git push origin "HEAD:${GITHUB_REF_NAME}"
-              cd android
-              echo "Created a new signing key and saved it (encrypted) in signing/"
-            fi
-          else
-            echo "::error::No signing key is set up. Add a repository secret named SIGNING_PASSPHRASE (Settings > Secrets and variables > Actions), at least 20 letters/digits, then run the build again. Without a fixed key every build is signed differently and phones refuse to update the app."
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "::error::Signing secrets missing. Add KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS and KEY_PASSWORD under Settings > Secrets and variables > Actions."
             exit 1
           fi
-
-          echo "chiakiKeystore=../pylux-release.jks" >> local.properties
-          echo "chiakiKeystorePW=${STORE_PW}" >> local.properties
-          echo "chiakiKeyAlias=${KEY_ALIAS}" >> local.properties
-          echo "chiakiKeyPW=${KEY_PW}" >> local.properties
-          echo "Signing enabled"
+          echo "$KEYSTORE_BASE64" | base64 --decode > android/app/nobostation.jks
+          echo "Signing key written to android/app/nobostation.jks"
 
       # Runs before the build (not after, as this used to) — the version it computes is baked
       # into the APK itself via ANDROID_VERSION_NAME below, so the tag a GitHub Release is filed
       # under and the version the resulting app actually reports in Settings > About now match.
       - name: Compute version
         run: |
-          git fetch --tags
+          git fetch --tags --unshallow 2>/dev/null || git fetch --tags
           LATEST=$(git tag -l "v0.1.*" | sort -t. -k3 -n | tail -1)
           if [ -z "$LATEST" ]; then
             NEXT=1
@@ -177,6 +138,16 @@ jobs:
           # it has to grow with every release (the old fixed value never did). 100000 is above any
           # earlier build.
           echo "VERSION_CODE=$((100000 + NEXT))" >> $GITHUB_ENV
+          # Release notes = the commit messages since the previous release, shown in the app's update
+          # screen under "What's new". Write a clear first line on each commit.
+          if [ -n "$LATEST" ]; then RANGE="${LATEST}..HEAD"; else RANGE="HEAD"; fi
+          NOTES=$(git log "$RANGE" --no-merges --pretty=format:'%s' | grep -v '^[[:space:]]*$' | head -15 | sed 's/^/- /' || true)
+          if [ -z "$NOTES" ]; then NOTES="$FALLBACK_NOTES"; fi
+          {
+            echo "RELEASE_NOTES<<NOTES_EOF_7f3a"
+            echo "$NOTES"
+            echo "NOTES_EOF_7f3a"
+          } >> $GITHUB_ENV
           echo "VERSION=${VERSION}" >> $GITHUB_ENV
           echo "TAG=${TAG}" >> $GITHUB_ENV
           git tag $TAG
@@ -187,6 +158,9 @@ jobs:
         env:
           ANDROID_VERSION_NAME: ${{ env.VERSION }}
           ANDROID_VERSION_CODE: ${{ env.VERSION_CODE }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: ./gradlew assembleRelease
 
       - name: Prepare APK

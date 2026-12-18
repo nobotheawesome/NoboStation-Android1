@@ -185,7 +185,17 @@ android {
         properties.load(propertiesFile.newDataInputStream())
     }
 
-	if(properties.containsKey("chiakiKeystore")) {
+	// CI release signing: the workflow decodes KEYSTORE_BASE64 into app/nobostation.jks and passes the
+	// passwords/alias as environment variables.
+	def ciKeystorePassword = System.getenv("KEYSTORE_PASSWORD")
+	if(ciKeystorePassword != null && !ciKeystorePassword.isEmpty() && file("nobostation.jks").exists()) {
+        println("Enabling CI release signing (nobostation.jks)")
+        signingConfigs.release.storeFile = file("nobostation.jks")
+        signingConfigs.release.storePassword = ciKeystorePassword
+        signingConfigs.release.keyAlias = System.getenv("KEY_ALIAS")
+        signingConfigs.release.keyPassword = System.getenv("KEY_PASSWORD")
+        buildTypes.release.signingConfig = signingConfigs.release
+    } else if(properties.containsKey("chiakiKeystore")) {
         println("Enabling Local Signing")
         buildTypes.release.signingConfig = signingConfigs.release
         buildTypes.debug.signingConfig = signingConfigs.release
