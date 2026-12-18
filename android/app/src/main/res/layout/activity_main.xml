@@ -104,7 +104,7 @@
                     android:layout_centerVertical="true"
                     android:scaleType="fitCenter"
                     android:contentDescription="@string/app_name"
-                    android:src="@drawable/nobostation_logo" />
+                    android:src="@drawable/nobostation_wordmark" />
 
                 <!-- Right Island: Action Icons -->
                 <LinearLayout

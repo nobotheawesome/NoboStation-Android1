@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the offline on-screen button editor. English only on purpose: other languages fall back to these. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="preferences_edit_touch_controls_key">edit_touch_controls</string>
+    <string name="preferences_edit_touch_controls_title">Edit on-screen buttons</string>
+    <string name="preferences_edit_touch_controls_summary">Move and resize the touch buttons without connecting to a console</string>
+    <string name="touch_controls_editor_hint">Pick a button, change its size and transparency, or tap Move Button and drag it where you want it.</string>
+</resources>

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NoboStation wordmark: controller icon in the theme's neon blue, lettering in white.
+     Drawn from the supplied SVG (880 x 200). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="880dp"
+    android:height="200dp"
+    android:viewportWidth="880"
+    android:viewportHeight="200">
+    <group
+        android:translateX="-44"
+        android:translateY="-24"
+        android:scaleX="0.47"
+        android:scaleY="0.47">
+        <path
+            android:pathData="M 214 134 C 238 114 274 114 298 134"
+            android:strokeColor="@color/accent_blue"
+            android:strokeWidth="16"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M 186 106 C 225 75 287 75 326 106"
+            android:strokeColor="@color/accent_blue"
+            android:strokeWidth="14"
+            android:strokeLineCap="round" />
+        <path
+            android:fillColor="@color/accent_blue"
+            android:fillType="evenOdd"
+            android:pathData="M 142 186 C 142 164 158 148 180 148 H 212 C 224 148 232 153 238 163 L 276 232 V 168 C 276 157 285 148 296 148 H 332 C 354 148 370 164 370 186 L 384 326 C 388 358 358 380 328 365 L 292 347 C 282 342 276 333 276 322 V 296 L 236 224 V 322 C 236 333 230 342 220 347 L 184 365 C 154 380 124 358 128 326 Z M 160 272 H 174 V 258 H 188 V 272 H 202 V 286 H 188 V 300 H 174 V 286 H 160 Z M 342 256 A 10 10 0 1 0 342 276 A 10 10 0 1 0 342 256 Z M 320 282 A 10 10 0 1 0 320 302 A 10 10 0 1 0 320 282 Z" />
+    </group>
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M 164 62 H 206 L 220 76 V 134 L 206 148 H 164 L 150 134 V 76 Z M 168 78 V 132 H 202 V 78 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M 234 62 H 284 L 296 74 V 96 L 286 104 L 298 114 V 136 L 286 148 H 234 Z M 252 77 V 97 H 278 V 77 Z M 252 112 V 133 H 280 V 112 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M 326 62 H 368 L 382 76 V 134 L 368 148 H 326 L 312 134 V 76 Z M 330 78 V 132 H 364 V 78 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M 412 62 H 466 V 78 H 426 V 96 H 456 L 468 108 V 136 L 456 148 H 406 V 132 H 450 V 112 H 420 L 408 100 V 74 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M 480 62 H 542 V 78 H 520 V 148 H 502 V 78 H 480 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M 564 62 H 592 L 614 148 H 595 L 590 128 H 566 L 561 148 H 542 Z M 578 79 L 570 113 H 586 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M 622 62 H 684 V 78 H 662 V 148 H 644 V 78 H 622 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M 696 62 H 714 V 148 H 696 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M 740 62 H 776 L 788 74 V 136 L 776 148 H 740 L 728 136 V 74 Z M 745 78 V 132 H 771 V 78 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M 800 62 H 816 L 844 116 V 62 H 860 V 148 H 844 L 816 94 V 148 H 800 Z" />
+</vector>

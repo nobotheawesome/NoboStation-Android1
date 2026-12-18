@@ -69,6 +69,13 @@
             android:foregroundServiceType="mediaPlayback" />
 
         <activity
+            android:name="com.metallic.chiaki.touchcontrols.TouchControlsEditorActivity"
+            android:exported="false"
+            android:theme="@style/StreamTheme"
+            android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|smallestScreenSize"
+            android:screenOrientation="sensorLandscape" />
+
+        <activity
             android:name="com.metallic.chiaki.settings.SettingsActivity"
             android:exported="false"
             android:configChanges="keyboard|keyboardHidden|orientation|screenSize" />

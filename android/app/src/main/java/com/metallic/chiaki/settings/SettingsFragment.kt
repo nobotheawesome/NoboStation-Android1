@@ -27,6 +27,7 @@ import com.metallic.chiaki.common.exportAndShareAllSettings
 import com.metallic.chiaki.common.ext.viewModelFactory
 import com.metallic.chiaki.common.getDatabase
 import com.metallic.chiaki.common.importSettingsFromUri
+import com.metallic.chiaki.touchcontrols.TouchControlsEditorActivity
 import io.reactivex.disposables.CompositeDisposable
 import io.reactivex.rxkotlin.addTo
 import kotlinx.coroutines.launch
@@ -370,6 +371,10 @@ class SettingsFragment: PreferenceFragmentCompat(), TitleFragment
 
 		preferenceScreen.findPreference<Preference>(getString(R.string.preferences_export_settings_key))?.setOnPreferenceClickListener { exportSettings(); true }
 		preferenceScreen.findPreference<Preference>(getString(R.string.preferences_import_settings_key))?.setOnPreferenceClickListener { importSettings(); true }
+		preferenceScreen.findPreference<Preference>(getString(R.string.preferences_edit_touch_controls_key))?.setOnPreferenceClickListener {
+			startActivity(Intent(requireContext(), TouchControlsEditorActivity::class.java))
+			true
+		}
 
 		updatePsnAccountPreference()
 		updateLocalePreference()
@@ -380,14 +385,6 @@ class SettingsFragment: PreferenceFragmentCompat(), TitleFragment
 
 		// View License
 		preferenceScreen.findPreference<Preference>("view_license")?.setOnPreferenceClickListener { viewLicense(); true }
-
-		// Theme colour: save first, then recreate so the new theme takes effect
-		preferenceScreen.findPreference<ListPreference>(getString(R.string.preferences_theme_colour_key))
-			?.setOnPreferenceChangeListener { _, newValue ->
-				preferences.setThemeColour(newValue as? String ?: "pink")
-				requireActivity().recreate()
-				true
-			}
 
 		// Microphone: request RECORD_AUDIO before letting the switch turn on. The preference
 		// change is rejected (returns false) until permission is granted — the launcher

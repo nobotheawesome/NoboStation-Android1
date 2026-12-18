@@ -22,13 +22,10 @@
     <PreferenceCategory
         app:key="category_appearance"
         app:title="@string/preferences_category_title_appearance">
-        <ListPreference
-            app:key="@string/preferences_theme_colour_key"
-            app:title="@string/preferences_theme_colour_title"
-            app:summary="%s"
-            app:entries="@array/theme_colour_entries"
-            app:entryValues="@array/theme_colour_values"
-            app:defaultValue="@string/preferences_theme_value_pink"
+        <Preference
+            app:key="@string/preferences_edit_touch_controls_key"
+            app:title="@string/preferences_edit_touch_controls_title"
+            app:summary="@string/preferences_edit_touch_controls_summary"
             app:icon="@drawable/ic_resolution"/>
 
         <ListPreference

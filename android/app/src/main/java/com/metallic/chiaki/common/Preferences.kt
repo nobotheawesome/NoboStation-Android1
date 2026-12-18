@@ -1137,11 +1137,12 @@ class Preferences(context: Context)
 	// SettingsFragment's DataStore.getString/putString for the "preferences_app_language_key" branch.
 	val appLanguageKey get() = resources.getString(R.string.preferences_app_language_key)
 
-	fun getThemeColour(): String = sharedPreferences.getString(themeColourKey, "pink") ?: "pink"
+	// Themes were removed: the app is always Neon Blue. Anything saved by the old Theme Colour
+	// setting is ignored, and every activity's "apply the saved theme" code keeps working unchanged.
+	fun getThemeColour(): String = "blue"
 
-	fun setThemeColour(value: String) {
-		sharedPreferences.edit().putString(themeColourKey, value).apply()
-	}
+	@Suppress("UNUSED_PARAMETER")
+	fun setThemeColour(value: String) { /* no-op: there is only one theme now */ }
 
 	fun isBlueTheme(): Boolean = getThemeColour() == "blue"
 

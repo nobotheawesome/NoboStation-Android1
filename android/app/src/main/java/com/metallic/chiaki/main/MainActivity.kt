@@ -47,13 +47,6 @@ import kotlinx.coroutines.withContext
 class MainActivity : AppCompatActivity() {
     companion object {
         private const val ICON_UNSELECTED = 0xFFFFFFFF.toInt()
-
-        // Process-wide (not instance-wide) so the per-pixel HSV recolor in buildThemedLogo()
-        // only ever runs once per theme, not on every recreate() — a theme change in Settings
-        // triggers recreate() on resume, which would otherwise redo this same expensive bitmap
-        // work at cold-start-adjacent latency every single time.
-        private var cachedThemedLogoHue: Float? = null
-        private var cachedThemedLogo: Bitmap? = null
     }
 
     private var iconSelectedColor: Int = 0xFFFF149D.toInt()
@@ -98,13 +91,7 @@ class MainActivity : AppCompatActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        // Non-pink themes: hue-shift bitmap so coloured pixels become the theme hue while white glow stays white
-        val logoHue = themeLogoHue(preferences.getThemeColour())
-        if (logoHue != null) {
-            binding.appTitle.setImageBitmap(buildThemedLogo(logoHue))
-        } else {
-            binding.appTitle.setImageResource(R.drawable.nobostation_logo)
-        }
+        binding.appTitle.setImageResource(R.drawable.nobostation_wordmark)
 
         title = ""
         setSupportActionBar(binding.toolbar)
@@ -688,37 +675,6 @@ class MainActivity : AppCompatActivity() {
         // Show highlight behind the selected icon using theme accent colour
         binding.remotePlayIcon.background = if (currentPage == 0) buildIconIslandSelectedDrawable() else null
         binding.cloudPlayIcon.background = if (currentPage == 1) buildIconIslandSelectedDrawable() else null
-    }
-
-    private fun themeLogoHue(colour: String): Float? = when (colour) {
-        "blue"   -> 201f
-        "green"  -> 151f
-        "yellow" -> 53f
-        "orange" -> 26f
-        else     -> null
-    }
-
-    private fun buildThemedLogo(targetHue: Float): Bitmap {
-        cachedThemedLogo?.let { if (cachedThemedLogoHue == targetHue) return it }
-
-        val src = BitmapFactory.decodeResource(resources, R.drawable.nobostation_logo)
-        val out = src.copy(Bitmap.Config.ARGB_8888, true)
-        val pixels = IntArray(out.width * out.height)
-        out.getPixels(pixels, 0, out.width, 0, 0, out.width, out.height)
-        val hsv = FloatArray(3)
-        for (i in pixels.indices) {
-            val pixel = pixels[i]
-            val alpha = (pixel ushr 24) and 0xFF
-            if (alpha < 10) continue
-            Color.colorToHSV(pixel, hsv)
-            // Only shift saturated (coloured) pixels — white/near-white glow stays white
-            if (hsv[1] > 0.15f) hsv[0] = targetHue
-            pixels[i] = (alpha shl 24) or (Color.HSVToColor(hsv) and 0x00FFFFFF)
-        }
-        out.setPixels(pixels, 0, out.width, 0, 0, out.width, out.height)
-        cachedThemedLogoHue = targetHue
-        cachedThemedLogo = out
-        return out
     }
 
     private fun buildIconIslandSelectedDrawable(): android.graphics.drawable.Drawable {

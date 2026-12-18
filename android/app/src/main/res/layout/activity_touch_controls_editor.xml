@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Offline editor for the on-screen buttons: the same controls fragment the stream screen uses,
+     on a plain background. mainStreamLayout is the id DefaultTouchControlsFragment.startMoveMode
+     looks up to place its Save button, so it has to be a FrameLayout with that id. -->
+<FrameLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/mainStreamLayout"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#12151C"
+    android:keepScreenOn="true">
+
+    <TextView
+        android:id="@+id/editorHint"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|center_horizontal"
+        android:layout_marginTop="16dp"
+        android:gravity="center"
+        android:paddingStart="32dp"
+        android:paddingEnd="32dp"
+        android:text="@string/touch_controls_editor_hint"
+        android:textColor="#99FFFFFF"
+        android:textSize="14sp" />
+
+    <fragment
+        android:id="@+id/editorControlsFragment"
+        android:name="com.metallic.chiaki.touchcontrols.DefaultTouchControlsFragment"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+</FrameLayout>
