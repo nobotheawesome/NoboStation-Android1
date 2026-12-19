@@ -42,13 +42,23 @@ class UpdateCheckWorker(context: Context, params: WorkerParameters): CoroutineWo
 	{
 		private const val WORK_NAME = "update_check"
 
+		/** One check right now (when the app starts), in addition to the 12-hourly schedule. */
+		fun checkNow(context: Context)
+		{
+			if(BuildConfig.NOBOSTATION_RELEASE_VERSION.isBlank())
+				return
+			val request = androidx.work.OneTimeWorkRequestBuilder<UpdateCheckWorker>()
+				.setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+				.build()
+			WorkManager.getInstance(context).enqueueUniqueWork("update_check_now", androidx.work.ExistingWorkPolicy.REPLACE, request)
+		}
+
 		fun schedule(context: Context)
 		{
 			if(BuildConfig.NOBOSTATION_RELEASE_VERSION.isBlank())
 				return
 			val request = PeriodicWorkRequestBuilder<UpdateCheckWorker>(12, TimeUnit.HOURS)
-				.setInitialDelay(1, TimeUnit.HOURS)
-				.setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+								.setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
 				.build()
 			WorkManager.getInstance(context).enqueueUniquePeriodicWork(WORK_NAME, ExistingPeriodicWorkPolicy.KEEP, request)
 		}

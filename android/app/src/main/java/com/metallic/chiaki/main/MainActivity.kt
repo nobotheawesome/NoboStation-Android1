@@ -80,6 +80,10 @@ class MainActivity : AppCompatActivity() {
         // specifically, regardless of what's actually on top of the task's back stack), which
         // gets pushed on top of the already-running StreamActivity instead of simply bringing it
         // forward. Redirect straight back into the live stream instead of showing the library.
+        if (StreamBackgroundService.isRunning && !StreamActivity.isAlive) {
+            // Stale: the stream screen is gone (app swiped away), so there is nothing to go back to.
+            StreamBackgroundService.stop(this)
+        }
         if (StreamBackgroundService.isRunning) {
             startActivity(Intent(this, StreamActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))
             finish()

@@ -69,6 +69,9 @@ class DataStore(val preferences: Preferences): PreferenceDataStore()
 		preferences.fsrUpscalingEnabledKey -> preferences.fsrUpscalingEnabled
 		preferences.cloudDatacenterRetryPscloudKey -> preferences.getCloudDatacenterRetryPscloud()
 		preferences.cloudDatacenterRetryPsnowKey -> preferences.getCloudDatacenterRetryPsnow()
+		"auto_connect_favorite" -> preferences.autoConnectFavorite
+		"notify_favorite_status" -> preferences.notifyFavoriteStatus
+		"auto_update" -> preferences.autoUpdate
 		else -> defValue
 	}
 
@@ -88,6 +91,9 @@ class DataStore(val preferences: Preferences): PreferenceDataStore()
 			preferences.fsrUpscalingEnabledKey -> preferences.fsrUpscalingEnabled = value
 			preferences.cloudDatacenterRetryPscloudKey -> preferences.setCloudDatacenterRetryPscloud(value)
 			preferences.cloudDatacenterRetryPsnowKey -> preferences.setCloudDatacenterRetryPsnow(value)
+			"auto_connect_favorite" -> preferences.autoConnectFavorite = value
+			"notify_favorite_status" -> preferences.notifyFavoriteStatus = value
+			"auto_update" -> preferences.autoUpdate = value
 		}
 	}
 

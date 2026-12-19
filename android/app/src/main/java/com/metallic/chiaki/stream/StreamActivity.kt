@@ -60,6 +60,10 @@ class StreamActivity : AppCompatActivity(), View.OnSystemUiVisibilityChangeListe
 	companion object
 	{
 		const val EXTRA_CONNECT_INFO = "connect_info"
+		/** True only while a StreamActivity exists. MainActivity uses it to tell a live background
+		 *  stream from a stale notification left behind after the stream's task was swiped away. */
+		@Volatile var isAlive = false
+			private set
 		/** Which registered console this Remote Play session is for (its MAC) and what to call it —
 		 *  only used to remember that console's login PIN (see ConsolePinStore). Absent for cloud sessions. */
 		const val EXTRA_CONSOLE_ID = "console_id"
@@ -175,6 +179,7 @@ class StreamActivity : AppCompatActivity(), View.OnSystemUiVisibilityChangeListe
 			StreamViewModel(application, connectInfo)
 		})[StreamViewModel::class.java]
 		viewModel.consoleMetaId = intent.getStringExtra(EXTRA_CONSOLE_ID)
+		isAlive = true
 
 		viewModel.input.observe(this)
 
@@ -562,6 +567,12 @@ class StreamActivity : AppCompatActivity(), View.OnSystemUiVisibilityChangeListe
 	{
 		super.onDestroy()
 		Log.i("StreamActivity", "onDestroy: finishing=$isFinishing")
+		if(isFinishing)
+		{
+			isAlive = false
+			// Swiping the app away destroys this screen; never leave the "streaming" notification behind.
+			StreamBackgroundService.stop(this)
+		}
 		flushStreamTimeSegment()
 		controlsDisposable.dispose()
 		uiVisibilityHandler.removeCallbacksAndMessages(null)

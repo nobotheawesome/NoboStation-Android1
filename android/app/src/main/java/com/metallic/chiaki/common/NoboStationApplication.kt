@@ -12,6 +12,7 @@ class NoboStationApplication : Application()
 		ClockGuard.install(this)
 		VersionGuard.install(this)
 		UpdateCheckWorker.schedule(this)
+		UpdateCheckWorker.checkNow(this)
 		FavoriteStatusWorker.apply(this)
 	}
 }
