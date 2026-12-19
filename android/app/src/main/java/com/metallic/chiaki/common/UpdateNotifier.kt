@@ -22,6 +22,7 @@ object UpdateNotifier
 {
 	private const val TAG = "UpdateNotifier"
 	private val LATEST_RELEASE_API = "https://api.github.com/repos/${BuildConfig.GITHUB_REPO}/releases/latest"
+	private val RELEASES_API = "https://api.github.com/repos/${BuildConfig.GITHUB_REPO}/releases?per_page=30"
 	private val DEFAULT_RELEASE_URL = "https://github.com/${BuildConfig.GITHUB_REPO}/releases/latest"
 
 	/** [apkUrl]/[apkSize] describe the release's attached APK (null/0 when it has none), which
@@ -49,7 +50,8 @@ object UpdateNotifier
 	/** No prompt this launch (e.g. Main restored after process death skips the disclaimer flow). */
 	fun skipPrompt() { decision.complete(Decision.NONE) }
 
-	/** The release's "### Updates" bullets as plain text (no markdown emphasis/links/code). */
+	/** The release's "### Updates" bullets as plain text (no markdown emphasis/links/code).
+	 *  Indented bullets (details of the bullet above) come back prefixed with two spaces. */
 	fun parseUpdateNotes(body: String): List<String>
 	{
 		val notes = mutableListOf<String>()
@@ -63,10 +65,20 @@ object UpdateNotifier
 				continue
 			}
 			if (inUpdates && (line.startsWith("- ") || line.startsWith("* ")))
-				notes.add(stripMarkdown(line.substring(2).trim()))
+			{
+				val text = stripMarkdown(line.substring(2).trim())
+				if (text.isEmpty()) continue
+				val indented = rawLine.startsWith(" ") || rawLine.startsWith("\t")
+				// A detail line needs a bullet above it to belong to.
+				notes.add(if (indented && notes.isNotEmpty()) "  $text" else text)
+			}
 		}
 		return notes
 	}
+
+	/** Notes as dialog text: "• change" lines with "– detail" lines under them. */
+	fun formatNotes(notes: List<String>): String =
+		notes.joinToString("\n") { if (it.startsWith("  ")) "      \u2013 ${it.trim()}" else "\u2022 $it" }
 
 	private fun stripMarkdown(text: String): String = text
 		.replace(Regex("\\[([^\\]]+)]\\([^)]*\\)"), "$1")
@@ -112,6 +124,22 @@ object UpdateNotifier
 		catch (e: Exception)
 		{
 			Log.w(TAG, "Couldn't check for a new release", e)
+			null
+		}
+	}
+
+	/** Recent releases, newest first, for the "Past updates" screen. Null if GitHub can't be reached. */
+	suspend fun fetchAll(): List<Release>? = withContext(Dispatchers.IO) {
+		try
+		{
+			val response = HttpClient.get(RELEASES_API, mapOf("Accept" to "application/vnd.github+json"), timeoutMs = 8000)
+			if (response.statusCode != 200) return@withContext null
+			val array = org.json.JSONArray(response.body)
+			(0 until array.length()).mapNotNull { array.optJSONObject(it)?.let(::parseRelease) }
+		}
+		catch (e: Exception)
+		{
+			Log.w(TAG, "Couldn't load past releases", e)
 			null
 		}
 	}
@@ -162,7 +190,7 @@ object UpdateNotifier
 		{
 			message.append("\n\n").append(activity.getString(R.string.update_available_whats_new))
 			// All of them: the dialog's message area scrolls when they don't fit, buttons stay put.
-			release.notes.forEach { message.append("\n• ").append(it) }
+			message.append("\n").append(formatNotes(release.notes))
 		}
 
 		activity.alertDialogBuilder()

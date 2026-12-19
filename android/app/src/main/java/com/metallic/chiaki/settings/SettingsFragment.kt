@@ -22,6 +22,7 @@ import com.metallic.chiaki.common.ext.showPsnLogoutConfirmation
 import com.pylux.stream.BuildConfig
 import com.pylux.stream.R
 import com.metallic.chiaki.common.LicenseAgreementActivity
+import com.metallic.chiaki.common.FavoriteStatusWorker
 import com.metallic.chiaki.common.Preferences
 import com.metallic.chiaki.common.exportAndShareAllSettings
 import com.metallic.chiaki.common.ext.viewModelFactory
@@ -208,6 +209,8 @@ class SettingsFragment: PreferenceFragmentCompat(), TitleFragment
 		updateLocalePreference()
 	}
 
+	private val notificationPermissionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+
 	private val micPermissionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
 		val micPreference = preferenceScreen?.findPreference<SwitchPreference>(getString(R.string.preferences_microphone_enabled_key))
 		if(granted)
@@ -373,6 +376,18 @@ class SettingsFragment: PreferenceFragmentCompat(), TitleFragment
 		preferenceScreen.findPreference<Preference>(getString(R.string.preferences_import_settings_key))?.setOnPreferenceClickListener { importSettings(); true }
 		preferenceScreen.findPreference<Preference>(getString(R.string.preferences_console_pins_key))?.setOnPreferenceClickListener {
 			ConsolePinsDialog.show(requireActivity())
+			true
+		}
+		preferenceScreen.findPreference<SwitchPreference>("notify_favorite_status")?.setOnPreferenceChangeListener { _, newValue ->
+			val enabled = newValue as? Boolean ?: false
+			FavoriteStatusWorker.apply(requireContext().applicationContext, enabled)
+			if(enabled && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU &&
+				ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
+				notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+			true
+		}
+		preferenceScreen.findPreference<Preference>("past_updates")?.setOnPreferenceClickListener {
+			PastUpdatesDialog.show(requireActivity())
 			true
 		}
 		preferenceScreen.findPreference<Preference>(getString(R.string.preferences_edit_touch_controls_key))?.setOnPreferenceClickListener {

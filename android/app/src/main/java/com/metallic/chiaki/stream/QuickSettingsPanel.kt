@@ -78,6 +78,7 @@ import com.pylux.stream.databinding.ItemQuickSettingsSeekbarBinding
 import com.pylux.stream.databinding.ItemQuickSettingsSwitchBinding
 import com.pylux.stream.databinding.DialogConfigureOverlayBinding
 import com.pylux.stream.databinding.DialogTouchControlsCustomiseBinding
+import com.metallic.chiaki.touchcontrols.TouchLayoutPresetsUi
 import com.pylux.stream.databinding.StreamQuickSettingsPanelBinding
 import com.metallic.chiaki.touchcontrols.TouchControl
 import com.metallic.chiaki.touchcontrols.TouchControlStyle
@@ -1683,6 +1684,10 @@ class QuickSettingsPanel(
 			customizationHatY = 0
 			customizationRepeatHandler.removeCallbacks(repeatCustomizationSlider)
 			onTouchControlsCustomizationVisibilityChanged(false)
+		}
+		TouchLayoutPresetsUi.bind(activity, binding, preferences) {
+			onTouchControlsCustomizationChanged()
+			loadControl(binding.touchControlSpinner.selectedItemPosition)
 		}
 		binding.touchControlMoveButton.setOnClickListener {
 			val control = controls[binding.touchControlSpinner.selectedItemPosition]

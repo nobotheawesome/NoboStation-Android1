@@ -15,6 +15,7 @@ import com.pylux.stream.R
 import com.metallic.chiaki.lib.Target
 import com.metallic.chiaki.touchcontrols.TouchControl
 import com.metallic.chiaki.touchcontrols.TouchControlStyle
+import com.metallic.chiaki.touchcontrols.TouchLayoutPresets
 import com.squareup.moshi.*
 import io.reactivex.Completable
 import io.reactivex.Flowable
@@ -76,17 +77,33 @@ class SerializedTouchControl(
 	@Json(name = "always_show") val alwaysShow: Boolean
 )
 
+/** One named on-screen layout preset. */
+@JsonClass(generateAdapter = true)
+class SerializedTouchPreset(
+	@Json(name = "name") val name: String,
+	@Json(name = "controls") val controls: List<SerializedTouchControl>
+)
+
+/** Every layout preset plus which one was active. */
+@JsonClass(generateAdapter = true)
+class SerializedTouchPresets(
+	@Json(name = "active") val active: Int,
+	@Json(name = "presets") val presets: List<SerializedTouchPreset>
+)
+
 @JsonClass(generateAdapter = true)
 data class SerializedSettings(
 	@Json(name = "registered_hosts") val registeredHosts: List<SerializedRegisteredHost>,
 	@Json(name = "manual_hosts") val manualHosts: List<SerializedManualHost>,
 	// Absent in exports made before layouts were included; null then means "leave the layout alone".
-	@Json(name = "touch_controls") val touchControls: List<SerializedTouchControl>? = null
+	@Json(name = "touch_controls") val touchControls: List<SerializedTouchControl>? = null,
+	// Absent in exports made before layout presets existed.
+	@Json(name = "touch_presets") val touchPresets: SerializedTouchPresets? = null
 )
 {
 	companion object
 	{
-		fun fromDatabase(db: AppDatabase, touchControls: List<SerializedTouchControl>? = null) = Singles.zip(
+		fun fromDatabase(db: AppDatabase, touchControls: List<SerializedTouchControl>? = null, touchPresets: SerializedTouchPresets? = null) = Singles.zip(
 			db.registeredHostDao().getAll().firstOrError(),
 			db.manualHostDao().getAll().firstOrError()
 		) { registeredHosts, manualHosts ->
@@ -100,7 +117,8 @@ data class SerializedSettings(
 						}?.serverMac
 					)
 				},
-				touchControls)
+				touchControls,
+				touchPresets)
 		}
 	}
 }
@@ -127,7 +145,7 @@ private const val KEY_VERSION = "version"
 private const val VERSION = 2
 private const val KEY_SETTINGS = "settings"
 
-fun exportAllSettings(db: AppDatabase, touchControls: List<SerializedTouchControl>? = null) = SerializedSettings.fromDatabase(db, touchControls)
+fun exportAllSettings(db: AppDatabase, touchControls: List<SerializedTouchControl>? = null, touchPresets: SerializedTouchPresets? = null) = SerializedSettings.fromDatabase(db, touchControls, touchPresets)
 	.subscribeOn(Schedulers.io())
 	.map {
 		val buffer = Buffer()
@@ -150,7 +168,7 @@ fun exportAndShareAllSettings(activity: Activity): Disposable
 	val dir = File(activity.cacheDir, "export_settings")
 	dir.mkdirs()
 	val file = File(dir, "chiaki-settings.json")
-	return exportAllSettings(db, currentTouchControls(activity))
+	return exportAllSettings(db, currentTouchControls(activity), currentTouchPresets(activity))
 		.map {
 			file.writeText(it, Charsets.UTF_8)
 			file
@@ -183,6 +201,40 @@ private fun currentTouchControls(activity: Activity): List<SerializedTouchContro
 			style.alwaysShow
 		)
 	}
+}
+
+private fun List<SerializedTouchControl>.toStyles(): Map<TouchControl, TouchControlStyle>
+{
+	val result = mutableMapOf<TouchControl, TouchControlStyle>()
+	for (item in this)
+	{
+		val control = TouchControl.values().firstOrNull { it.name == item.name } ?: continue
+		result[control] = TouchControlStyle(
+			item.sizePercent.coerceIn(TouchControlStyle.MIN_SIZE_PERCENT, TouchControlStyle.MAX_SIZE_PERCENT),
+			item.opacityPercent.coerceIn(TouchControlStyle.MIN_OPACITY_PERCENT, TouchControlStyle.MAX_OPACITY_PERCENT),
+			item.offsetXPermille.coerceIn(-1000, 1000),
+			item.offsetYPermille.coerceIn(-1000, 1000),
+			item.alwaysShow
+		)
+	}
+	return result
+}
+
+/** All on-screen layout presets (names and layouts) for the settings export. */
+private fun currentTouchPresets(activity: Activity): SerializedTouchPresets
+{
+	val (presets, active) = TouchLayoutPresets(activity, Preferences(activity)).exportAll()
+	return SerializedTouchPresets(active, presets.map { preset ->
+		SerializedTouchPreset(preset.name, preset.styles.map { (control, style) ->
+			SerializedTouchControl(control.name, style.sizePercent, style.opacityPercent, style.offsetXPermille, style.offsetYPermille, style.alwaysShow)
+		})
+	})
+}
+
+private fun applyTouchPresets(activity: Activity, saved: SerializedTouchPresets)
+{
+	val imported = saved.presets.map { TouchLayoutPresets.Preset(it.name.trim().take(TouchLayoutPresets.MAX_NAME_LENGTH).ifBlank { "Preset" }, it.controls.toStyles()) }
+	TouchLayoutPresets(activity, Preferences(activity)).importAll(imported, saved.active)
 }
 
 /** Restores an exported on-screen button layout; buttons this version doesn't know are skipped. */
@@ -263,6 +315,7 @@ fun importSettingsFromUri(activity: Activity, uri: Uri, disposable: CompositeDis
 			.setNegativeButton(R.string.action_import_cancel) { _, _ ->  }
 			.setPositiveButton(R.string.action_import_import) { _, _ ->
 				settings.touchControls?.let { applyTouchControls(activity, it) }
+				settings.touchPresets?.let { applyTouchPresets(activity, it) }
 				getDatabase(activity).importDao()
 					.importCompletable(settings)
 					.subscribeOn(Schedulers.io())

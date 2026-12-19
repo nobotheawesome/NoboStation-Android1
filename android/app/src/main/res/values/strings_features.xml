@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for favorites, per-console settings, background checks, auto update, past updates and layout presets. English only on purpose: other languages fall back to these. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <!-- Console tile and menu -->
+    <string name="action_favorite">Favorite</string>
+    <string name="action_unfavorite">Remove favorite</string>
+    <string name="action_console_settings">Stream settings for this console</string>
+    <string name="display_host_favorite">\u2605 Favorite</string>
+    <string name="display_host_last_used">Last used %1$s</string>
+    <string name="display_host_never_used">Not used yet</string>
+    <string name="favorite_added_toast">%1$s added to favorites</string>
+    <string name="favorite_removed_toast">%1$s removed from favorites</string>
+
+    <!-- Per-console stream settings -->
+    <string name="console_settings_title">Stream settings: %1$s</string>
+    <string name="console_settings_use_custom">Use custom settings for this console</string>
+    <string name="console_settings_hint">Off: this console uses the general stream settings. On: anything you change here applies only to this console; values left on \"Same as general\" keep following the general settings.</string>
+    <string name="console_settings_same_as_general">Same as general</string>
+    <string name="console_settings_resolution">Resolution</string>
+    <string name="console_settings_fps">Frame rate</string>
+    <string name="console_settings_codec">Video codec</string>
+    <string name="console_settings_bitrate">Bitrate (kbps, 2000\u201350000)</string>
+
+    <!-- Settings -->
+    <string name="preferences_auto_connect_favorite_title">Wake and connect favorite on open</string>
+    <string name="preferences_auto_connect_favorite_summary">When you open the app, connect to your favorite console automatically, turning it on first if it is in rest mode</string>
+    <string name="preferences_notify_favorite_status_title">Favorite console notifications</string>
+    <string name="preferences_notify_favorite_status_summary">Get a notification when a favorite console turns on or off. Checked in the background on Wi-Fi about every 15 minutes, using almost no battery</string>
+    <string name="preferences_auto_update_title">Update automatically</string>
+    <string name="preferences_auto_update_summary">Download new versions in the background on Wi-Fi and tell you when they are ready to install</string>
+    <string name="preferences_past_updates_title">Past updates</string>
+    <string name="preferences_past_updates_summary">See what changed in every version</string>
+
+    <!-- Favorite status notifications -->
+    <string name="favorite_status_channel_name">Favorite console status</string>
+    <string name="favorite_status_default_name">Your console</string>
+    <string name="favorite_status_on_title">%1$s turned on</string>
+    <string name="favorite_status_on_text">Tap to open NoboStation and connect.</string>
+    <string name="favorite_status_off_title">%1$s turned off</string>
+    <string name="favorite_status_off_text">It is now off or in rest mode.</string>
+
+    <!-- Auto update -->
+    <string name="update_progress_channel_name">Update downloads</string>
+    <string name="update_progress_title">Downloading NoboStation %1$s</string>
+    <string name="update_progress_starting">Starting\u2026</string>
+    <string name="update_ready_title">NoboStation %1$s is ready to install</string>
+    <string name="update_ready_text">Tap to install the update.</string>
+
+    <!-- Past updates -->
+    <string name="past_updates_title">Past updates</string>
+    <string name="past_updates_failed">Couldn\'t load the update history. Check your connection and try again.</string>
+    <string name="past_updates_empty">No releases found.</string>
+    <string name="past_updates_version">Version %1$s</string>
+    <string name="past_updates_version_current">Version %1$s (installed)</string>
+    <string name="past_updates_no_notes">No details for this version.</string>
+
+    <!-- Layout presets -->
+    <string name="touch_preset_new">New</string>
+    <string name="touch_preset_rename">Rename</string>
+    <string name="touch_preset_delete">Delete</string>
+    <string name="touch_preset_new_title">New layout preset</string>
+    <string name="touch_preset_rename_title">Rename preset</string>
+    <string name="touch_preset_cannot_delete_last">You need at least one preset.</string>
+    <string name="touch_preset_delete_confirm">Delete \"%1$s\"?</string>
+</resources>

@@ -15,6 +15,52 @@
 		android:textSize="20sp"
 		android:textStyle="bold" />
 
+	<LinearLayout
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout_marginTop="12dp"
+		android:gravity="center_vertical"
+		android:orientation="horizontal">
+
+		<Spinner
+			android:id="@+id/touchPresetSpinner"
+			android:layout_width="0dp"
+			android:layout_height="48dp"
+			android:layout_weight="1"
+			android:popupBackground="@drawable/bg_popup_menu"
+			android:dropDownSelector="@drawable/bg_dropdown_item_highlight" />
+
+		<Button
+			android:id="@+id/touchPresetNewButton"
+			style="?android:attr/borderlessButtonStyle"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:minWidth="0dp"
+			android:text="@string/touch_preset_new"
+			android:textColor="?attr/pyluxAccent"
+			android:textSize="12sp" />
+
+		<Button
+			android:id="@+id/touchPresetRenameButton"
+			style="?android:attr/borderlessButtonStyle"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:minWidth="0dp"
+			android:text="@string/touch_preset_rename"
+			android:textColor="?attr/pyluxAccent"
+			android:textSize="12sp" />
+
+		<Button
+			android:id="@+id/touchPresetDeleteButton"
+			style="?android:attr/borderlessButtonStyle"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:minWidth="0dp"
+			android:text="@string/touch_preset_delete"
+			android:textColor="?attr/pyluxAccent"
+			android:textSize="12sp" />
+	</LinearLayout>
+
 	<TextView
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"

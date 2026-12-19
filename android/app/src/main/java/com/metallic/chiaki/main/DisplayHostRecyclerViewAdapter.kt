@@ -13,7 +13,9 @@ import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.pylux.stream.R
+import com.metallic.chiaki.common.ConsoleMetaStore
 import com.metallic.chiaki.common.DiscoveredDisplayHost
+import com.metallic.chiaki.common.metaId
 import com.metallic.chiaki.common.DisplayHost
 import com.metallic.chiaki.common.ManualDisplayHost
 import com.metallic.chiaki.common.PsnDisplayHost
@@ -36,7 +38,9 @@ class DisplayHostRecyclerViewAdapter(
 	val clickCallback: (DisplayHost) -> Unit,
 	val wakeupCallback: (DisplayHost) -> Unit,
 	val editCallback: (DisplayHost) -> Unit,
-	val deleteCallback: (DisplayHost) -> Unit
+	val deleteCallback: (DisplayHost) -> Unit,
+	val favoriteCallback: (DisplayHost) -> Unit,
+	val consoleSettingsCallback: (DisplayHost) -> Unit
 ): RecyclerView.Adapter<DisplayHostRecyclerViewAdapter.ViewHolder>()
 {
 	var hosts: List<DisplayHost> = listOf()
@@ -190,16 +194,33 @@ class DisplayHostRecyclerViewAdapter(
 				else
 					null
 			}
-			if(bottomInfo != null)
+			// Favorite / last-used line (shown under the running game, when there is one).
+			val metaLine = host.metaId?.let { id ->
+				val store = ConsoleMetaStore(context)
+				val parts = mutableListOf<String>()
+				if(store.isFavorite(id))
+					parts.add(context.getString(R.string.display_host_favorite))
+				val last = store.lastUsed(id)
+				parts.add(
+					if(last > 0L)
+						context.getString(R.string.display_host_last_used,
+							android.text.format.DateUtils.getRelativeTimeSpanString(last, System.currentTimeMillis(), android.text.format.DateUtils.MINUTE_IN_MILLIS).toString())
+					else
+						context.getString(R.string.display_host_never_used))
+				parts.joinToString("  \u2022  ")
+			}
+			val bottomText = listOfNotNull(bottomInfo, metaLine).joinToString("\n").ifEmpty { null }
+			if(bottomText != null)
 			{
-				it.bottomInfoTextView.text = bottomInfo
+				it.bottomInfoTextView.text = bottomText
+				it.bottomInfoTextView.maxLines = 3
 				it.bottomInfoTextView.visibility = View.VISIBLE
 			}
 			else
 			{
 				it.bottomInfoTextView.visibility = View.GONE
 			}
-			
+
 			it.stateIndicatorImageView.setImageResource(
 				when
 				{
@@ -216,17 +237,27 @@ class DisplayHostRecyclerViewAdapter(
 			)
 			val canWakeup = host.registeredHost != null && host !is SavedDisplayHost
 			val canEditDelete = host is ManualDisplayHost
+			val canMeta = host.metaId != null
+			val hasMenu = canWakeup || canEditDelete || canMeta
+			val isFavorite = host.metaId?.let { id -> ConsoleMetaStore(context).isFavorite(id) } ?: false
 
 			val showHostOverflowMenu = {
 				val menu = PopupMenu(context, it.menuButton)
 				menu.menuInflater.inflate(R.menu.display_host, menu.menu)
 				menu.menu.findItem(R.id.action_wakeup).isVisible = canWakeup
+				menu.menu.findItem(R.id.action_favorite).also { item ->
+					item.isVisible = canMeta
+					item.setTitle(if(isFavorite) R.string.action_unfavorite else R.string.action_favorite)
+				}
+				menu.menu.findItem(R.id.action_console_settings).isVisible = canMeta
 				menu.menu.findItem(R.id.action_edit).isVisible = canEditDelete
 				menu.menu.findItem(R.id.action_delete).isVisible = canEditDelete
 				menu.setOnMenuItemClickListener { menuItem ->
 					when (menuItem.itemId)
 					{
 						R.id.action_wakeup -> wakeupCallback(host)
+						R.id.action_favorite -> favoriteCallback(host)
+						R.id.action_console_settings -> consoleSettingsCallback(host)
 						R.id.action_edit -> editCallback(host)
 						R.id.action_delete -> deleteCallback(host)
 						else -> return@setOnMenuItemClickListener false
@@ -238,7 +269,7 @@ class DisplayHostRecyclerViewAdapter(
 
 			it.root.setOnClickListener { clickCallback(host) }
 
-			if (canWakeup || canEditDelete)
+			if (hasMenu)
 			{
 				it.menuButton.isVisible = true
 				it.menuButton.setOnClickListener { showHostOverflowMenu() }
@@ -253,7 +284,7 @@ class DisplayHostRecyclerViewAdapter(
 			// One focus target per row; overflow via ⋮ tap or long-press on the card.
 			it.menuButton.isFocusable = false
 			it.menuButton.isFocusableInTouchMode = false
-			it.menuButton.isClickable = canWakeup || canEditDelete
+			it.menuButton.isClickable = hasMenu
 			it.root.onFocusChangeListener = View.OnFocusChangeListener { v, hasFocus ->
 				val density = v.resources.displayMetrics.density
 				if (hasFocus)
@@ -267,7 +298,7 @@ class DisplayHostRecyclerViewAdapter(
 					it.root.strokeColor = resolveThemeColor(v.context, R.attr.pyluxAccentA20)
 				}
 			}
-			if (canWakeup || canEditDelete)
+			if (hasMenu)
 			{
 				it.root.setOnLongClickListener {
 					showHostOverflowMenu()

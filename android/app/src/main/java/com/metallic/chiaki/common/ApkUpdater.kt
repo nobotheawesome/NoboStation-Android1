@@ -36,7 +36,37 @@ object ApkUpdater
 {
 	private const val TAG = "ApkUpdater"
 	private const val DIR = "apk_update" // must be in sync with res/xml/filepaths.xml
-	private const val FILE_NAME = "nobostation-update.apk"
+
+	private fun dir(context: Context) = File(context.cacheDir, DIR)
+
+	/** One file per version, so a finished background download is recognised and reused. */
+	private fun apkFile(context: Context, version: String) =
+		File(dir(context), "nobostation-" + version.replace(Regex("[^0-9A-Za-z._-]"), "_") + ".apk")
+
+	/** The already-downloaded, verified APK for [version], or null. */
+	fun downloadedApk(context: Context, version: String): File?
+	{
+		val file = apkFile(context, version)
+		if (!file.isFile) return null
+		return try { checkApk(context, file); file } catch (e: Exception) { file.delete(); null }
+	}
+
+	/** Deletes every downloaded update (after installing, or when there is nothing newer). */
+	fun clearDownloads(context: Context)
+	{
+		dir(context).listFiles()?.forEach { it.delete() }
+	}
+
+	/** Downloads and verifies [release]'s APK without any UI (used by the background updater).
+	 *  Reuses a finished earlier download. Throws on failure. */
+	fun downloadQuietly(context: Context, release: UpdateNotifier.Release, onProgress: (Int) -> Unit): File
+	{
+		downloadedApk(context, release.version)?.let { return it }
+		val url = release.apkUrl ?: throw IOException("release has no APK")
+		val file = downloadTo(context, url, release.apkSize, release.version, AtomicBoolean(false), onProgress)
+		checkApk(context, file)
+		return file
+	}
 
 	/** Starts the update for [release]; falls back to the release page when it has no APK. */
 	fun start(activity: Activity, release: UpdateNotifier.Release, fallbackUrl: String)
@@ -50,6 +80,10 @@ object ApkUpdater
 		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !activity.packageManager.canRequestPackageInstalls())
 		{
 			askInstallPermission(activity) { start(activity, release, fallbackUrl) }
+			return
+		}
+		downloadedApk(activity, release.version)?.let {
+			install(activity.applicationContext, it, activity, fallbackUrl) // already fetched in the background
 			return
 		}
 		download(activity, release, apkUrl, fallbackUrl)
@@ -139,7 +173,7 @@ object ApkUpdater
 		Thread {
 			try
 			{
-				val file = downloadTo(appContext, apkUrl, release.apkSize, cancelled) { percent ->
+				val file = downloadTo(appContext, apkUrl, release.apkSize, release.version, cancelled) { percent ->
 					activity.runOnUiThread {
 						bar.isIndeterminate = false
 						bar.progress = percent
@@ -172,13 +206,15 @@ object ApkUpdater
 		context: Context,
 		apkUrl: String,
 		expectedSize: Long,
+		version: String,
 		cancelled: AtomicBoolean,
 		onProgress: (Int) -> Unit
 	): File
 	{
-		val dir = File(context.cacheDir, DIR)
-		dir.mkdirs()
-		val file = File(dir, FILE_NAME)
+		dir(context).mkdirs()
+		val finalFile = apkFile(context, version)
+		// Written under another name first, so half a download is never mistaken for a finished one.
+		val file = File(finalFile.parentFile, finalFile.name + ".part")
 		file.delete()
 
 		val connection = URL(apkUrl).openConnection() as HttpURLConnection
@@ -222,6 +258,9 @@ object ApkUpdater
 			}
 			if (total > 0 && file.length() != total)
 				throw IOException("incomplete download")
+			finalFile.delete()
+			if (!file.renameTo(finalFile))
+				throw IOException("couldn't save the download")
 		}
 		catch (e: Exception)
 		{
@@ -232,7 +271,7 @@ object ApkUpdater
 		{
 			connection.disconnect()
 		}
-		return file
+		return finalFile
 	}
 
 	/** Rejects anything that isn't a newer-or-equal build of this very app, before Android's

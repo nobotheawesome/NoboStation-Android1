@@ -174,6 +174,7 @@ class StreamActivity : AppCompatActivity(), View.OnSystemUiVisibilityChangeListe
 		viewModel = ViewModelProvider(this, viewModelFactory {
 			StreamViewModel(application, connectInfo)
 		})[StreamViewModel::class.java]
+		viewModel.consoleMetaId = intent.getStringExtra(EXTRA_CONSOLE_ID)
 
 		viewModel.input.observe(this)
 

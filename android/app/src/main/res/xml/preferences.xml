@@ -12,6 +12,19 @@
             app:selectable="true"
             app:icon="@drawable/ic_log"/>
 
+        <SwitchPreference
+            app:key="auto_update"
+            app:title="@string/preferences_auto_update_title"
+            app:summary="@string/preferences_auto_update_summary"
+            app:defaultValue="true"
+            app:icon="@drawable/ic_log"/>
+
+        <Preference
+            app:key="past_updates"
+            app:title="@string/preferences_past_updates_title"
+            app:summary="@string/preferences_past_updates_summary"
+            app:icon="@drawable/ic_log"/>
+
         <Preference
             app:key="view_license"
             app:summary="@string/preferences_view_license_summary"
@@ -45,6 +58,20 @@
             app:title="@string/preferences_console_pins_title"
             app:summary="@string/preferences_console_pins_summary"
             app:icon="@drawable/ic_log"/>
+
+        <SwitchPreference
+            app:key="auto_connect_favorite"
+            app:title="@string/preferences_auto_connect_favorite_title"
+            app:summary="@string/preferences_auto_connect_favorite_summary"
+            app:defaultValue="false"
+            app:icon="@drawable/ic_console_simple"/>
+
+        <SwitchPreference
+            app:key="notify_favorite_status"
+            app:title="@string/preferences_notify_favorite_status_title"
+            app:summary="@string/preferences_notify_favorite_status_summary"
+            app:defaultValue="false"
+            app:icon="@drawable/ic_console_simple"/>
 
         <Preference
             app:key="psn_account"

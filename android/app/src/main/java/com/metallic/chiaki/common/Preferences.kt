@@ -358,6 +358,21 @@ class Preferences(context: Context)
 		get() = sharedPreferences.getBoolean(swapCrossMoonKey, false)
 		set(value) { sharedPreferences.edit().putBoolean(swapCrossMoonKey, value).apply() }
 
+	/** Connect to the favorite console automatically when the app is opened (waking it if needed). */
+	var autoConnectFavorite
+		get() = sharedPreferences.getBoolean("auto_connect_favorite", false)
+		set(value) { sharedPreferences.edit().putBoolean("auto_connect_favorite", value).apply() }
+
+	/** Notify when a favorite console turns on or off (checked in the background on Wi-Fi). */
+	var notifyFavoriteStatus
+		get() = sharedPreferences.getBoolean("notify_favorite_status", false)
+		set(value) { sharedPreferences.edit().putBoolean("notify_favorite_status", value).apply() }
+
+	/** Download new versions in the background and say when they are ready to install. */
+	var autoUpdate
+		get() = sharedPreferences.getBoolean("auto_update", true)
+		set(value) { sharedPreferences.edit().putBoolean("auto_update", value).apply() }
+
 	val resolutionKey get() = resources.getString(R.string.preferences_resolution_key)
 	var resolution
 		get() = sharedPreferences.getString(resolutionKey, resolutionDefault.value)?.let { value ->

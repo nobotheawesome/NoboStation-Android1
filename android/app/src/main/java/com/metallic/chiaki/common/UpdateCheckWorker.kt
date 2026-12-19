@@ -22,8 +22,18 @@ class UpdateCheckWorker(context: Context, params: WorkerParameters): CoroutineWo
 		val current = BuildConfig.NOBOSTATION_RELEASE_VERSION
 		if(current.isBlank())
 			return Result.success()
-		val release = UpdateNotifier.newerRelease(current, UpdateNotifier.fetchLatest())
-		if(release != null)
+		val latest = UpdateNotifier.fetchLatest() ?: return Result.success() // offline: try again next time
+		val release = UpdateNotifier.newerRelease(current, latest)
+		if(release == null)
+		{
+			ApkUpdater.clearDownloads(applicationContext) // up to date: drop any leftover installer file
+			return Result.success()
+		}
+		if(UpdateNotifications.wasNotified(applicationContext, release.version))
+			return Result.success()
+		if(Preferences(applicationContext).autoUpdate && release.apkUrl != null)
+			AutoUpdateWorker.enqueue(applicationContext, release)
+		else
 			UpdateNotifications.notifyIfNew(applicationContext, release)
 		return Result.success()
 	}

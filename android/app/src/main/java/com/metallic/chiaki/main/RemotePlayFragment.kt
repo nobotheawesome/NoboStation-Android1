@@ -19,6 +19,8 @@ import com.metallic.chiaki.common.ext.enableFocusableInTouchModeForTv
 import com.metallic.chiaki.common.ext.isTv
 import com.pylux.stream.R
 import com.metallic.chiaki.common.*
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import com.metallic.chiaki.common.ext.putRevealExtra
 import com.metallic.chiaki.common.PsnTokenManager
 import com.metallic.chiaki.common.ext.viewModelFactory
@@ -41,10 +43,16 @@ class RemotePlayFragment : Fragment()
 	{
 		private const val TAG = "RemotePlayFragment"
 		private const val REQUEST_PSN_LOGIN = 1
+		/** How long after the app opens a favorite console may still appear and be auto-connected. */
+		private const val LAUNCH_FAVORITE_WINDOW_MS = 20_000L
+		/** Process-wide, so rotating the screen or switching tabs never repeats the launch action. */
+		private var launchActionDone = false
+		private val processStart = android.os.SystemClock.elapsedRealtime()
 	}
 
 	private lateinit var viewModel: MainViewModel
 	private lateinit var binding: FragmentRemotePlayBinding
+	private var hostsAdapter: DisplayHostRecyclerViewAdapter? = null
 
 	override fun onCreateView(
 		inflater: LayoutInflater,
@@ -154,8 +162,11 @@ class RemotePlayFragment : Fragment()
 			this::hostTriggered,
 			this::wakeupHost,
 			this::editHost,
-			this::deleteHost
+			this::deleteHost,
+			this::toggleFavorite,
+			this::showConsoleSettings
 		)
+		hostsAdapter = recyclerViewAdapter
 		binding.hostsRecyclerView.adapter = recyclerViewAdapter
 		binding.hostsRecyclerView.layoutManager = LinearLayoutManager(requireContext())
 		binding.hostsRecyclerView.isFocusable = false
@@ -165,6 +176,8 @@ class RemotePlayFragment : Fragment()
 		viewModel.displayHosts.observe(viewLifecycleOwner, Observer { hosts ->
 			val top = binding.hostsRecyclerView.computeVerticalScrollOffset() == 0
 			recyclerViewAdapter.hosts = hosts
+			recordFavoriteStates(hosts)
+			maybeLaunchFavorite(hosts)
 			if (top)
 				binding.hostsRecyclerView.scrollToPosition(0)
 			updateEmptyInfo()
@@ -347,12 +360,15 @@ class RemotePlayFragment : Fragment()
 		{
 			fun connect() {
 				val prefs = Preferences(requireContext())
+				val meta = ConsoleMetaStore(requireContext())
+				val metaId = registeredHost.serverMac.toString()
+				meta.markUsed(metaId)
 				val connectInfo = ConnectInfo(
 					ps5 = host.isPS5,
 					host = host.host,
 					registKey = registeredHost.rpRegistKey,
 					morning = registeredHost.rpKey,
-					videoProfile = prefs.videoProfile,
+					videoProfile = meta.videoProfile(metaId, prefs),
 					adaptiveFramePacingEnabled = prefs.videoPacing.isSmooth
 				)
 				Intent(requireContext(), StreamActivity::class.java).let {
@@ -527,12 +543,15 @@ class RemotePlayFragment : Fragment()
 		{
 			// Console is registered - connect via PSN holepunch
 			Log.i(TAG, "PSN host registered, starting PSN connection (duid=${host.duid}, accountId=${prefs.psnAccountId.take(8)}...)")
+			val meta = ConsoleMetaStore(requireContext())
+			val metaId = registeredHost.serverMac.toString()
+			meta.markUsed(metaId)
 			val connectInfo = ConnectInfo(
 				ps5 = host.isPS5,
 				host = "", // No direct IP for PSN connections
 				registKey = registeredHost.rpRegistKey,
 				morning = registeredHost.rpKey,
-				videoProfile = prefs.videoProfile,
+				videoProfile = meta.videoProfile(metaId, prefs),
 				adaptiveFramePacingEnabled = prefs.videoPacing.isSmooth,
 				duid = host.duid,
 				psnToken = prefs.psnAuthToken,
@@ -646,6 +665,95 @@ class RemotePlayFragment : Fragment()
 				try { dialog.dismiss() } catch(e: Exception) { Log.w(TAG, "dialog dismiss failed", e) }
 			}
 		})
+	}
+
+	private fun toggleFavorite(host: DisplayHost)
+	{
+		val id = host.metaId ?: return
+		val store = ConsoleMetaStore(requireContext())
+		val nowFavorite = !store.isFavorite(id)
+		store.setFavorite(id, nowFavorite)
+		host.name?.let { store.setName(id, it) }
+		hostsAdapter?.notifyDataSetChanged()
+		Toast.makeText(
+			requireContext(),
+			getString(if(nowFavorite) R.string.favorite_added_toast else R.string.favorite_removed_toast, host.name ?: getString(R.string.display_host_remote_console)),
+			Toast.LENGTH_SHORT
+		).show()
+	}
+
+	/** While the app is open, quietly remember what state each favorite is in, so the background
+	 *  checker only ever announces changes it saw happen, never a state the user already saw. */
+	private fun recordFavoriteStates(hosts: List<DisplayHost>)
+	{
+		val ctx = context ?: return
+		val store = ConsoleMetaStore(ctx)
+		val favorites = store.favoriteIds().toSet()
+		if(favorites.isEmpty())
+			return
+		var seen = false
+		for(h in hosts)
+		{
+			if(h !is DiscoveredDisplayHost)
+				continue
+			val id = h.metaId ?: continue
+			if(id !in favorites)
+				continue
+			seen = true
+			h.name?.let { store.setName(id, it) }
+			store.setAbsentCount(id, 0)
+			when(h.discoveredHost.state)
+			{
+				DiscoveryHost.State.READY -> store.setLastState(id, ConsoleMetaStore.STATE_ON)
+				DiscoveryHost.State.STANDBY -> store.setLastState(id, ConsoleMetaStore.STATE_OFF)
+				else -> {}
+			}
+		}
+		if(seen)
+			FavoriteStatusWorker.currentSubnet(ctx)?.let { store.homeSubnet = it }
+	}
+
+	private fun showConsoleSettings(host: DisplayHost)
+	{
+		val id = host.metaId ?: return
+		ConsoleStreamSettingsDialog.show(requireContext(), id, host.name ?: getString(R.string.display_host_remote_console))
+	}
+
+	/** Once per app launch: if the user turned on "Wake and connect favorite on open", connects to
+	 *  the favorite console as soon as it shows up (waking it first when it's in rest mode). */
+	private fun maybeLaunchFavorite(hosts: List<DisplayHost>)
+	{
+		if(launchActionDone)
+			return
+		val prefs = Preferences(requireContext())
+		if(!prefs.autoConnectFavorite)
+		{
+			launchActionDone = true
+			return
+		}
+		if(android.os.SystemClock.elapsedRealtime() - processStart > LAUNCH_FAVORITE_WINDOW_MS)
+		{
+			launchActionDone = true
+			return
+		}
+		val favoriteId = ConsoleMetaStore(requireContext()).preferredFavoriteId()
+		if(favoriteId == null)
+		{
+			launchActionDone = true
+			return
+		}
+		val target = hosts.firstOrNull { it is DiscoveredDisplayHost && it.metaId == favoriteId } ?: return // not seen yet: keep waiting
+		launchActionDone = true
+		// Same path as tapping the tile (a sleeping console is woken first), but only after the
+		// disclaimer and the update prompt have been dealt with, so they never end up under a stream.
+		viewLifecycleOwner.lifecycleScope.launch {
+			com.metallic.chiaki.common.VersionGuard.awaitCheck()
+			if(com.metallic.chiaki.common.VersionGuard.isUpdateRequired())
+				return@launch
+			if(!UpdateNotifier.isDecided() && UpdateNotifier.awaitDecision() == UpdateNotifier.Decision.UPDATE)
+				return@launch
+			hostTriggered(target)
+		}
 	}
 
 	private fun wakeupHost(host: DisplayHost)

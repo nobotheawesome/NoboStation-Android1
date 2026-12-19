@@ -141,7 +141,17 @@ jobs:
           # Release notes = the commit messages since the previous release, shown in the app's update
           # screen under "What's new". Write a clear first line on each commit.
           if [ -n "$LATEST" ]; then RANGE="${LATEST}..HEAD"; else RANGE="HEAD"; fi
-          NOTES=$(git log "$RANGE" --no-merges --pretty=format:'%s' | grep -v '^[[:space:]]*$' | head -15 | sed 's/^/- /' || true)
+          # Each commit becomes "- subject", followed by its body bullets ("- detail" lines in the
+          # commit message) as indented sub-bullets, so one commit can carry a short useful list.
+          NOTES=""
+          for C in $(git rev-list "$RANGE" --no-merges | head -15); do
+            SUBJECT=$(git log -1 --pretty=format:'%s' "$C")
+            [ -z "$(echo "$SUBJECT" | tr -d '[:space:]')" ] && continue
+            NOTES="${NOTES}- ${SUBJECT}"$'\n'
+            DETAILS=$(git log -1 --pretty=format:'%b' "$C" | sed -n -E 's/^[[:space:]]*[-*•][[:space:]]+(.+)$/  - \1/p' | head -8 || true)
+            if [ -n "$DETAILS" ]; then NOTES="${NOTES}${DETAILS}"$'\n'; fi
+          done
+          NOTES=$(printf '%s' "$NOTES")
           if [ -z "$NOTES" ]; then NOTES="$FALLBACK_NOTES"; fi
           {
             echo "RELEASE_NOTES<<NOTES_EOF_7f3a"

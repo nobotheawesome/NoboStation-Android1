@@ -9,6 +9,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.metallic.chiaki.cloudplay.CloudConnectInfoBuilder
 import com.metallic.chiaki.cloudplay.api.CloudStreamingBackend
+import com.metallic.chiaki.common.ConsoleMetaStore
 import com.metallic.chiaki.common.LogManager
 import com.metallic.chiaki.common.Preferences
 import com.metallic.chiaki.lib.*
@@ -228,10 +229,13 @@ class StreamViewModel(
 	 *  StreamActivity's suppressQuitDialogForRestart checks to recognize that as an expected
 	 *  side effect of this restart rather than a real disconnect. See both of those doc comments
 	 *  for the full story (a real, on-device crash without this). */
+	/** The console being streamed (its MAC), so restarts keep using that console's own stream settings. */
+	var consoleMetaId: String? = null
+
 	fun restartRemotePlaySession() {
 		_sessionRestartState.value = SessionRestartState.InProgress(application.getString(R.string.quick_settings_session_restarting))
 		val newConnectInfo = session.connectInfo.copy(
-			videoProfile = preferences.videoProfile,
+			videoProfile = ConsoleMetaStore(application).videoProfile(consoleMetaId, preferences),
 			adaptiveFramePacingEnabled = preferences.videoPacing.isSmooth
 		)
 		session.restartWithNewConnectInfo(newConnectInfo, onResuming = {

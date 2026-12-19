@@ -151,6 +151,10 @@ class TouchControlsEditorActivity : AppCompatActivity()
 			hidePanel()
 			controlsFragment?.startMoveMode(control) { showPanel(control) }
 		}
+		TouchLayoutPresetsUi.bind(this, binding, preferences) {
+			controlsFragment?.applyCustomization()
+			loadControl()
+		}
 		binding.touchControlFinishButton.setOnClickListener { finish() }
 		binding.touchControlRestoreButton.setOnClickListener {
 			preferences.restoreTouchControlStyles()
