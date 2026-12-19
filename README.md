@@ -5,10 +5,6 @@
 >
 > **Don't try to play games before they're released.** NoboStation keeps pre-ordered games hidden and locked until their release time. An official PlayStation console or PlayStation Portal would never let you play a game early, so trying to get around this could put your PSN account at serious risk. NoboStation won't help with this.
 
-Join our discord for all of the latest NoboStation news and updates!  
-[![Discord](https://img.shields.io/badge/Discord-Join%20Server-5865F2?logo=discord&logoColor=white)](https://discord.gg/KvFaS4f8pk)
-[![YouTube](https://img.shields.io/badge/YouTube-Subscribe-FF0000?logo=youtube&logoColor=white)](https://youtube.com/@cloudpaddev?si=nLK2s43MTzsx_Nlv)
-
 # NoboStation
 
 NoboStation streams your PlayStation games to Android, either straight from Sony's cloud catalog or from your own console over Remote Play, with an interface built for touchscreens and handhelds.
@@ -19,15 +15,12 @@ NoboStation streams your PlayStation games to Android, either straight from Sony
 > [!IMPORTANT]
 > **Supported versions:** Only **v0.1.69 and newer** are supported. Older versions are missing safety protections that help keep your PSN account safe, and **v0.1.60 or older can't tell you when an update is needed**, so check your version and update manually. Issues or questions raised for older versions won't be looked into, so please update to the [latest release](https://github.com/nobotheawesome/NoboStation-Android/releases/latest) before reporting a problem.
 
-<video src="https://github.com/user-attachments/assets/a61e061c-3658-4bf9-84ce-a7ad82f64578" controls width="600"></video>
-
 ## Table of Contents
 
 * [Features](#features)
 * [Unofficial fork notice](#unofficial-fork-notice)
 * [About this fork](#about-this-fork)
 * [Releases](#releases)
-* [Documentation](#documentation)
 * [Contributing](#contributing)
 * [Work in progress / known limitations](#work-in-progress--known-limitations)
 * [Legal and responsible use](#legal-and-responsible-use)
@@ -79,30 +72,24 @@ NoboStation streams your PlayStation games to Android, either straight from Sony
 
 # Unofficial fork notice
 
-NoboStation is an unofficial Android-focused fork of the original Pylux project.
+NoboStation is an unofficial Android-focused fork of **CloudPad** (originally built on Pylux).
 
-I am not the original author or maintainer of Pylux. NoboStation exists to maintain, fix, and experiment with the Android version of the app separately from the official upstream project.
+I am not the original author or maintainer of CloudPad. NoboStation exists to maintain, fix, and experiment with the Android version of the app separately from the upstream project.
 
-For the official upstream project, please visit:
-
-https://github.com/ForWard-Technologies-LLC/Pylux
-
-Please support the official release. This fork contains Android-specific fixes, UI changes, streaming improvements, and experimental features.
+This fork contains Android-specific fixes, UI changes, streaming improvements, and experimental features, and should not be considered an official CloudPad build.
 
 # About this fork
 
-This fork focuses on the Android version of Pylux, built for Android phones, tablets, and handheld gaming devices.
+This fork focuses on the Android version of CloudPad, built for Android phones, tablets, and handheld gaming devices.
 
-Changes in this fork may include:
+Changes in this fork include:
 
 * Android-specific UI changes
 * PSCloud and Remote Play fixes
 * Streaming stability improvements
 * Bitrate and performance-related changes
 * Touch/control improvements
-* Experimental features not present in the official upstream build
-
-This fork should not be considered the official Pylux build.
+* Experimental features not present in the upstream build
 
 # Releases
 
@@ -110,37 +97,25 @@ For the latest Android APK, see the Releases page:
 
 [NoboStation Android Releases](https://github.com/nobotheawesome/NoboStation-Android/releases)
 
-Source code for each APK release is available from this repository. Release builds should be tied to a matching commit or tag so users can access the corresponding source code.
-
-# Documentation
-
-For general Pylux setup guides, configuration, and controller options, see the original project documentation:
-
-https://forward-technologies-llc.github.io/Pylux/
-
-Some behaviour in this fork may differ from the official upstream version.
+Source code for each APK release is available from this repository. Release builds are tied to a matching commit or tag so users can access the corresponding source code.
 
 # Contributing
 
-This fork is maintained separately from the official Pylux project.
+This fork is maintained separately from CloudPad.
 
-If you want to contribute to this Android fork, please open a pull request against this repository.
-
-For contributions to the official upstream project, please use the original repository:
-
-https://github.com/ForWard-Technologies-LLC/Pylux
+If you want to contribute to this Android fork, please open a pull request or issue in this repository (`nobotheawesome/NoboStation-Android`). For upstream changes, contribute directly to CloudPad.
 
 # Work in progress / known limitations
 
-Pylux and this Android-focused fork are open-source community projects and should be treated as works in progress. Bugs, crashes, missing features, compatibility issues, streaming issues, and unexpected behaviour may occur.
+CloudPad and this Android-focused fork are open-source community projects and should be treated as works in progress. Bugs, crashes, missing features, compatibility issues, streaming issues, and unexpected behaviour may occur.
 
 This fork is provided as-is, with no guarantee that every feature, device, game, account, subscription, or streaming scenario will work correctly.
 
 Cloud streaming / Internet Play typically requires a valid PlayStation account and an active PlayStation Plus tier that includes cloud streaming, such as PlayStation Plus Premium in supported regions. Remote Play from your own console may have different requirements.
 
-Pylux and this Android-focused fork do not guarantee that any specific game, purchased title, subscription title, or catalogue title will be available for cloud streaming. Game availability, streaming support, regional access, subscription requirements, and supported devices are controlled by the relevant platform holder and may change at any time.
+CloudPad and this Android-focused fork do not guarantee that any specific game, purchased title, subscription title, or catalogue title will be available for cloud streaming. Game availability, streaming support, regional access, subscription requirements, and supported devices are controlled by the relevant platform holder and may change at any time.
 
-Users should check official store listings, subscription catalogues, subscription requirements, and streaming availability before purchasing games or subscriptions. Any purchases made for use with this fork are made at the user’s own risk.
+Users should check official store listings, subscription catalogues, subscription requirements, and streaming availability before purchasing games or subscriptions. Any purchases made for use with this fork are made at the user's own risk.
 
 # Legal and responsible use
 
@@ -160,28 +135,23 @@ This project is not endorsed, sponsored, approved, or certified by Sony Interact
 PlayStation, PlayStation Network (PSN), PlayStation Plus, PS4, PS5, and related names are trademarks of their respective owners. All trademarks belong to their respective owners.
 
 # Licence
-[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue)](https://github.com/ForWard-Technologies-LLC/Pylux/blob/master/LICENSES/AGPL-3.0-only-OpenSSL.txt)
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSES/AGPL-3.0-only-OpenSSL.txt)
 
-This project is distributed under the same licence as the original Pylux project.
-
-Pylux is licensed under the AGPL-3.0 licence with the OpenSSL exception, as used by the upstream project. 
+This project is distributed under **AGPL-3.0** (with the OpenSSL exception), matching the upstream license.
 
 Modified source code for this fork is made available in this repository.
 
 # Credits
 
-Pylux was originally developed by ForWard Technologies LLC.
+This fork is based on **CloudPad** (upstream YouTube: [@cloudpaddev](https://youtube.com/@cloudpaddev)), which itself builds upon **Pylux** by ForWard Technologies LLC.
 
-This fork is based on the original Pylux project:
+Foundational streaming work in this lineage includes:
 
-https://github.com/ForWard-Technologies-LLC/Pylux
-
-Pylux is built on top of:
-
+* Pylux: https://github.com/ForWard-Technologies-LLC/Pylux
 * Chiaki: https://git.sr.ht/~thestr4ng3r/chiaki
 * chiaki-ng: https://github.com/streetpea/chiaki-ng
 
-Special thanks to the original Pylux developer, the Chiaki development team, and the chiaki-ng maintainers for their excellent foundational work.
+Special thanks to the CloudPad developer, the original Pylux developer, the Chiaki development team, and the chiaki-ng maintainers for their foundational work.
 
 # Screenshots
 
