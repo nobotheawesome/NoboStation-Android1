@@ -11,5 +11,6 @@ class NoboStationApplication : Application()
 		super.onCreate()
 		ClockGuard.install(this)
 		VersionGuard.install(this)
+		UpdateCheckWorker.schedule(this)
 	}
 }

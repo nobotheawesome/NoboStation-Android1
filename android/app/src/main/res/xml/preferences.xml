@@ -22,18 +22,6 @@
     <PreferenceCategory
         app:key="category_appearance"
         app:title="@string/preferences_category_title_appearance">
-        <Preference
-            app:key="@string/preferences_edit_touch_controls_key"
-            app:title="@string/preferences_edit_touch_controls_title"
-            app:summary="@string/preferences_edit_touch_controls_summary"
-            app:icon="@drawable/ic_resolution"/>
-
-        <Preference
-            app:key="@string/preferences_console_pins_key"
-            app:title="@string/preferences_console_pins_title"
-            app:summary="@string/preferences_console_pins_summary"
-            app:icon="@drawable/ic_log"/>
-
         <ListPreference
             app:key="@string/preferences_app_language_key"
             app:title="@string/preferences_app_language_title"
@@ -51,6 +39,12 @@
             app:title="@string/preferences_registered_hosts_title"
             app:fragment="com.metallic.chiaki.settings.SettingsRegisteredHostsFragment"
             app:icon="@drawable/ic_console_simple"/>
+
+        <Preference
+            app:key="@string/preferences_console_pins_key"
+            app:title="@string/preferences_console_pins_title"
+            app:summary="@string/preferences_console_pins_summary"
+            app:icon="@drawable/ic_log"/>
 
         <Preference
             app:key="psn_account"
@@ -74,6 +68,12 @@
             app:key="remap_controller"
             app:title="@string/controller_remap_preference_title"
             app:summary="@string/controller_remap_preference_summary"
+            app:icon="@drawable/ic_gamepad" />
+
+        <Preference
+            app:key="@string/preferences_edit_touch_controls_key"
+            app:title="@string/preferences_edit_touch_controls_title"
+            app:summary="@string/preferences_edit_touch_controls_summary"
             app:icon="@drawable/ic_gamepad" />
 
         <SwitchPreference

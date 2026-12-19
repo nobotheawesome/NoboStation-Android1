@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Notification badge: the NoboStation controller "N" with its wifi arcs, white on transparent
+     (Android tints it and puts it on the notification's accent colour). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="160"
+    android:viewportHeight="160">
+    <group
+        android:translateX="3.7"
+        android:translateY="-0.6">
+        <group
+            android:translateX="-44"
+            android:translateY="-24"
+            android:scaleX="0.47"
+            android:scaleY="0.47">
+            <path
+                android:pathData="M 214 134 C 238 114 274 114 298 134"
+                android:strokeColor="#FFFFFF"
+                android:strokeWidth="16"
+                android:strokeLineCap="round" />
+            <path
+                android:pathData="M 186 106 C 225 75 287 75 326 106"
+                android:strokeColor="#FFFFFF"
+                android:strokeWidth="14"
+                android:strokeLineCap="round" />
+            <path
+                android:fillColor="#FFFFFF"
+                android:fillType="evenOdd"
+                android:pathData="M 142 186 C 142 164 158 148 180 148 H 212 C 224 148 232 153 238 163 L 276 232 V 168 C 276 157 285 148 296 148 H 332 C 354 148 370 164 370 186 L 384 326 C 388 358 358 380 328 365 L 292 347 C 282 342 276 333 276 322 V 296 L 236 224 V 322 C 236 333 230 342 220 347 L 184 365 C 154 380 124 358 128 326 Z M 160 272 H 174 V 258 H 188 V 272 H 202 V 286 H 188 V 300 H 174 V 286 H 160 Z M 342 256 A 10 10 0 1 0 342 276 A 10 10 0 1 0 342 256 Z M 320 282 A 10 10 0 1 0 320 302 A 10 10 0 1 0 320 282 Z" />
+        </group>
+    </group>
+</vector>

@@ -51,6 +51,20 @@ class MainActivity : AppCompatActivity() {
 
     private var iconSelectedColor: Int = 0xFFFF149D.toInt()
 
+    // Android 13+ needs a runtime OK before the "update available" notification can show.
+    private val notificationPermissionLauncher =
+        registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { }
+
+    private fun requestNotificationPermissionOnce() {
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.TIRAMISU) return
+        if (androidx.core.content.ContextCompat.checkSelfPermission(this, android.Manifest.permission.POST_NOTIFICATIONS)
+            == android.content.pm.PackageManager.PERMISSION_GRANTED) return
+        val prefs = getSharedPreferences("update_notifications", MODE_PRIVATE)
+        if (prefs.getBoolean("permission_asked", false)) return
+        prefs.edit().putBoolean("permission_asked", true).apply()
+        notificationPermissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+    }
+
     private lateinit var viewModel: MainViewModel
     private lateinit var binding: ActivityMainBinding
     private lateinit var preferences: Preferences
@@ -123,6 +137,7 @@ class MainActivity : AppCompatActivity() {
             // prompt waits until the disclaimer is acknowledged so the two dialogs don't stack.
             if (savedInstanceState == null) {
                 showDisclaimerDialog {
+                    requestNotificationPermissionOnce()
                     lifecycleScope.launch {
                         UpdateNotifier.checkAndPrompt(this@MainActivity) {}
                     }

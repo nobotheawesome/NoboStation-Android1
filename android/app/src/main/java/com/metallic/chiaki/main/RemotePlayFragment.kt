@@ -364,19 +364,7 @@ class RemotePlayFragment : Fragment()
 			}
 
 			if(host is DiscoveredDisplayHost && host.discoveredHost.state == DiscoveryHost.State.STANDBY)
-			{
-				requireContext().alertDialogBuilder()
-					.setMessage(R.string.alert_message_standby_wakeup)
-					.setPositiveButton(R.string.action_wakeup) { _, _ ->
-						wakeupHost(host)
-					}
-					.setNeutralButton(R.string.action_connect_immediately) { _, _ ->
-						connect()
-					}
-					.setNegativeButton(R.string.action_connect_cancel_connect) { _, _ -> }
-					.create()
-					.show()
-			}
+				wakeAndConnect(host) { connect() } // asleep: wake it, then connect on its own
 			else
 				connect()
 		}
@@ -587,6 +575,77 @@ class RemotePlayFragment : Fragment()
 				.create()
 				.show()
 		}
+	}
+
+	/** Wakes a console that's in rest mode and connects to it by itself once it's really ready,
+	 *  behind a "Turning on <console>" popup (Cancel stops waiting; the console still wakes). */
+	private fun wakeAndConnect(host: DisplayHost, connect: () -> Unit)
+	{
+		val id = host.id
+		if(id == null || host.registeredHost == null)
+		{
+			connect()
+			return
+		}
+		val name = host.name ?: getString(R.string.display_host_remote_console)
+		val padding = (24 * resources.displayMetrics.density).toInt()
+		val container = LinearLayout(requireContext()).apply {
+			gravity = android.view.Gravity.CENTER
+			setPadding(padding, padding, padding, 0)
+			addView(ProgressBar(requireContext()).apply { isIndeterminate = true })
+		}
+
+		var finished = false
+		var started = false
+		var sawConfirmed = false
+		lateinit var observer: Observer<Map<String, HostTransitionState>>
+		val dialog = requireContext().alertDialogBuilder()
+			.setTitle(getString(R.string.wake_and_connect_title, name))
+			.setMessage(R.string.wake_and_connect_message)
+			.setView(container)
+			.setCancelable(false)
+			.setNegativeButton(R.string.action_cancel) { _, _ ->
+				finished = true
+				viewModel.hostTransitions.removeObserver(observer)
+			}
+			.show()
+
+		observer = Observer { transitions ->
+			if(finished) return@Observer
+			when(transitions[id])
+			{
+				HostTransitionState.WAKING -> started = true
+				HostTransitionState.CONFIRMED_ON_WAITING ->
+				{
+					started = true
+					sawConfirmed = true
+				}
+				null ->
+				{
+					// The wake-up (probe + the short settle time after it) has run its course.
+					if(started)
+					{
+						finished = true
+						viewModel.hostTransitions.removeObserver(observer)
+						try { dialog.dismiss() } catch(e: Exception) { Log.w(TAG, "dialog dismiss failed", e) }
+						if(sawConfirmed)
+							connect()
+						else
+							Toast.makeText(requireContext(), getString(R.string.wake_and_connect_failed, name), Toast.LENGTH_LONG).show()
+					}
+				}
+			}
+		}
+		// wakeupHost() sets the WAKING state synchronously, so it is already there when observing starts.
+		wakeupHost(host)
+		viewModel.hostTransitions.observe(viewLifecycleOwner, observer)
+		// Leaving the screen mid-wake: close the popup rather than leave it hanging.
+		viewLifecycleOwner.lifecycle.addObserver(object : androidx.lifecycle.DefaultLifecycleObserver {
+			override fun onDestroy(owner: androidx.lifecycle.LifecycleOwner)
+			{
+				try { dialog.dismiss() } catch(e: Exception) { Log.w(TAG, "dialog dismiss failed", e) }
+			}
+		})
 	}
 
 	private fun wakeupHost(host: DisplayHost)

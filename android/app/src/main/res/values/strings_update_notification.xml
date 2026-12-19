@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings for the update notification and the wake-and-connect popup. English only on purpose: other languages fall back to these. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="update_notification_channel_name">App updates</string>
+    <string name="update_notification_title">NoboStation %1$s is available</string>
+    <string name="update_notification_text">Tap to open the app and update.</string>
+    <string name="wake_and_connect_title">Turning on %1$s</string>
+    <string name="wake_and_connect_message">Waking the console. NoboStation will connect as soon as it is ready.</string>
+    <string name="wake_and_connect_failed">Couldn\'t wake %1$s. Check that it is in rest mode and on the same network.</string>
+</resources>

@@ -122,7 +122,7 @@ class DisplayHostRecyclerViewAdapter(
 					host.confirmedOffline ->
 					{
 						it.statusTextView.text = context.getString(R.string.display_host_console_offline)
-						it.statusIcon.setColorFilter(android.graphics.Color.parseColor("#EF4444")) // Red-500
+						it.statusIcon.setColorFilter(android.graphics.Color.parseColor("#9CA3AF")) // Gray-400
 					}
 					else ->
 					{
@@ -177,7 +177,7 @@ class DisplayHostRecyclerViewAdapter(
 					host is DiscoveredDisplayHost && host.discoveredHost.state == DiscoveryHost.State.STANDBY ->
 						context.getString(R.string.display_host_asleep) to android.graphics.Color.parseColor("#EAB308") // Yellow-500
 					else ->
-						context.getString(R.string.display_host_offline) to android.graphics.Color.parseColor("#EF4444") // Red-500
+						context.getString(R.string.display_host_offline) to android.graphics.Color.parseColor("#9CA3AF") // Gray-400
 				}
 				it.statusTextView.text = stateText
 				it.statusLayout.visibility = View.VISIBLE
