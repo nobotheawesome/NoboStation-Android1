@@ -71,8 +71,8 @@ class ButtonView @JvmOverloads constructor(
 		val parentView = parent as? ViewGroup ?: return this
 		val point = floatArrayOf(x, y)
 		matrix.mapPoints(point)
-		point[0] += left
-		point[1] += top
+		val touchX: Float = point[0] + left.toFloat()
+		val touchY: Float = point[1] + top.toFloat()
 		val inverse = Matrix()
 		var best: View? = null
 		var bestDistance = Float.MAX_VALUE
@@ -80,14 +80,14 @@ class ButtonView @JvmOverloads constructor(
 		{
 			if(child !is ButtonView || !child.matrix.invert(inverse))
 				continue
-			val local = floatArrayOf(point[0] - child.left, point[1] - child.top)
+			val local = floatArrayOf(touchX - child.left, touchY - child.top)
 			inverse.mapPoints(local)
 			if(!isInsideDrawableBounds(local[0], local[1], child.paddingLeft, child.paddingTop, child.width - child.paddingRight, child.height - child.paddingBottom))
 				continue
 			val center = floatArrayOf(child.width / 2f, child.height / 2f)
 			child.matrix.mapPoints(center)
-			val dx = point[0] - (center[0] + child.left)
-			val dy = point[1] - (center[1] + child.top)
+			val dx = touchX - (center[0] + child.left)
+			val dy = touchY - (center[1] + child.top)
 			val distance = dx * dx + dy * dy
 			if(distance < bestDistance)
 			{
