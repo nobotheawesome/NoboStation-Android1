@@ -40,6 +40,9 @@ class StreamSession(connectInfo: ConnectInfo, val logManager: LogManager, val lo
 	var session: Session? = null
 		private set
 
+	/** True for the quiet background connection used to put a console to sleep: no microphone. */
+	var headless = false
+
 	/** Live Video Pacing change (true = Smooth): applied to the running decoder without a restart,
 	 *  and recorded in [connectInfo] so a later reconnect/resume keeps the new mode. */
 	fun setVideoPacing(smooth: Boolean)
@@ -695,7 +698,7 @@ class StreamSession(connectInfo: ConnectInfo, val logManager: LogManager, val lo
 				Log.i("StreamSession", "EVENT: Connected!")
 				_state.postValue(StreamStateConnected)
 				sessionConnected = true
-				if(input.preferences.micEnabled)
+				if(!headless && input.preferences.micEnabled)
 					setMicrophoneEnabled(true)
 			}
 			is QuitEvent -> {

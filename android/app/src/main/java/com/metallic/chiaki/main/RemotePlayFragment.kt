@@ -19,6 +19,7 @@ import com.metallic.chiaki.common.ext.enableFocusableInTouchModeForTv
 import com.metallic.chiaki.common.ext.isTv
 import com.pylux.stream.R
 import com.metallic.chiaki.common.*
+import com.metallic.chiaki.session.ConsoleSleeper
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import com.metallic.chiaki.common.ext.putRevealExtra
@@ -164,7 +165,8 @@ class RemotePlayFragment : Fragment()
 			this::editHost,
 			this::deleteHost,
 			this::toggleFavorite,
-			this::showConsoleSettings
+			this::showConsoleSettings,
+			this::sleepConsole
 		)
 		hostsAdapter = recyclerViewAdapter
 		binding.hostsRecyclerView.adapter = recyclerViewAdapter
@@ -623,6 +625,7 @@ class RemotePlayFragment : Fragment()
 			.setMessage(R.string.wake_and_connect_message)
 			.setView(container)
 			.setCancelable(false)
+			.setNeutralButton(R.string.action_hide, null)
 			.setNegativeButton(R.string.action_cancel) { _, _ ->
 				finished = true
 				viewModel.hostTransitions.removeObserver(observer)
@@ -705,12 +708,52 @@ class RemotePlayFragment : Fragment()
 			when(h.discoveredHost.state)
 			{
 				DiscoveryHost.State.READY -> store.setLastState(id, ConsoleMetaStore.STATE_ON)
-				DiscoveryHost.State.STANDBY -> store.setLastState(id, ConsoleMetaStore.STATE_OFF)
+				DiscoveryHost.State.STANDBY -> store.setLastState(id, ConsoleMetaStore.STATE_REST)
 				else -> {}
 			}
 		}
 		if(seen)
 			FavoriteStatusWorker.currentSubnet(ctx)?.let { store.homeSubnet = it }
+	}
+
+	/** Puts an online console into rest mode in the background; the popup can be hidden and the
+	 *  result then arrives as a toast instead. */
+	private fun sleepConsole(host: DisplayHost)
+	{
+		val id = host.metaId ?: return
+		val appContext = requireContext().applicationContext
+		val name = host.name ?: getString(R.string.display_host_remote_console)
+		if(ConsoleSleeper.isBusy(id))
+			return
+		val padding = (24 * resources.displayMetrics.density).toInt()
+		val container = LinearLayout(requireContext()).apply {
+			gravity = android.view.Gravity.CENTER
+			setPadding(padding, padding, padding, 0)
+			addView(ProgressBar(requireContext()).apply { isIndeterminate = true })
+		}
+		val dialog = requireContext().alertDialogBuilder()
+			.setTitle(getString(R.string.sleep_title, name))
+			.setMessage(R.string.sleep_message)
+			.setView(container)
+			.setCancelable(false)
+			.setNegativeButton(R.string.action_hide, null)
+			.show()
+		viewLifecycleOwner.lifecycle.addObserver(object : androidx.lifecycle.DefaultLifecycleObserver {
+			override fun onDestroy(owner: androidx.lifecycle.LifecycleOwner)
+			{
+				try { dialog.dismiss() } catch(e: Exception) { Log.w(TAG, "dialog dismiss failed", e) }
+			}
+		})
+		ConsoleSleeper.sleep(requireContext(), id, host) { result ->
+			try { dialog.dismiss() } catch(e: Exception) { Log.w(TAG, "dialog dismiss failed", e) }
+			val message = when(result)
+			{
+				ConsoleSleeper.Result.DONE -> R.string.sleep_done
+				ConsoleSleeper.Result.NEEDS_PIN -> R.string.sleep_needs_pin
+				ConsoleSleeper.Result.FAILED -> R.string.sleep_failed
+			}
+			Toast.makeText(appContext, appContext.getString(message, name), Toast.LENGTH_LONG).show()
+		}
 	}
 
 	private fun showConsoleSettings(host: DisplayHost)

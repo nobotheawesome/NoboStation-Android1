@@ -25,7 +25,7 @@
     <string name="preferences_auto_connect_favorite_title">Wake and connect favorite on open</string>
     <string name="preferences_auto_connect_favorite_summary">When you open the app, connect to your favorite console automatically, turning it on first if it is in rest mode</string>
     <string name="preferences_notify_favorite_status_title">Favorite console notifications</string>
-    <string name="preferences_notify_favorite_status_summary">Get a notification when a favorite console turns on or off. Checked in the background on Wi-Fi about every 15 minutes, using almost no battery</string>
+    <string name="preferences_notify_favorite_status_summary">Get a notification when a favorite console turns on or off. Checked in the background on Wi-Fi about every 5 minutes, using very little battery</string>
     <string name="preferences_auto_update_title">Update automatically</string>
     <string name="preferences_auto_update_summary">Download new versions in the background on Wi-Fi and tell you when they are ready to install</string>
     <string name="preferences_past_updates_title">Past updates</string>
@@ -36,8 +36,10 @@
     <string name="favorite_status_default_name">Your console</string>
     <string name="favorite_status_on_title">%1$s turned on</string>
     <string name="favorite_status_on_text">Tap to open NoboStation and connect.</string>
+    <string name="favorite_status_rest_title">%1$s went into rest mode</string>
+    <string name="favorite_status_rest_text">It is asleep. Tap to wake it and connect.</string>
     <string name="favorite_status_off_title">%1$s turned off</string>
-    <string name="favorite_status_off_text">It is now off or in rest mode.</string>
+    <string name="favorite_status_off_text">It is completely off.</string>
 
     <!-- Auto update -->
     <string name="update_progress_channel_name">Update downloads</string>
@@ -62,4 +64,13 @@
     <string name="touch_preset_rename_title">Rename preset</string>
     <string name="touch_preset_cannot_delete_last">You need at least one preset.</string>
     <string name="touch_preset_delete_confirm">Delete \"%1$s\"?</string>
+
+    <!-- Put console to sleep from the tile -->
+    <string name="action_sleep">Put to sleep</string>
+    <string name="action_hide">Hide</string>
+    <string name="sleep_title">Putting %1$s to sleep</string>
+    <string name="sleep_message">Connecting quietly in the background, this takes a few seconds.</string>
+    <string name="sleep_done">%1$s is going to sleep</string>
+    <string name="sleep_failed">Couldn\'t put %1$s to sleep. Check that it is on and on the same network.</string>
+    <string name="sleep_needs_pin">%1$s needs its login PIN first. Connect once and tick \"Remember this PIN\", then try again.</string>
 </resources>

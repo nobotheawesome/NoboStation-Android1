@@ -64,6 +64,7 @@ class DefaultTouchControlsFragment : TouchControlsFragment()
 	override fun onViewCreated(view: View, savedInstanceState: Bundle?)
 	{
 		super.onViewCreated(view, savedInstanceState)
+		liftFaceButtonsOutOfTheirBox()
 		applyCustomization()
 		binding.dpadView.stateChangeCallback = this::dpadStateChanged
 		binding.crossButtonView.buttonPressedCallback = buttonStateChanged(ControllerState.BUTTON_CROSS)
@@ -98,6 +99,40 @@ class DefaultTouchControlsFragment : TouchControlsFragment()
 		onScreenControlsEnabled?.observe(viewLifecycleOwner, Observer {
 			view.visibility = if(it) View.VISIBLE else View.GONE
 		})
+	}
+
+	/**
+	 * The four face buttons used to live inside a 176dp box. Android only passes touches to a child
+	 * that lies inside its parent's bounds, so a face button that was enlarged or moved outside
+	 * that box could only be pressed on the part still inside it, and a touch on the rest fell
+	 * through to the right stick underneath. They now sit directly in the full-screen layout,
+	 * anchored to the (now empty) box exactly as before, so they can be pressed anywhere they are drawn.
+	 */
+	private fun liftFaceButtonsOutOfTheirBox()
+	{
+		val root = binding.root as? androidx.constraintlayout.widget.ConstraintLayout ?: return
+		val box = binding.faceButtonsLayout
+		val parentId = androidx.constraintlayout.widget.ConstraintLayout.LayoutParams.PARENT_ID
+		fun anchor(id: Int) = if(id == parentId) box.id else id
+		listOf(binding.crossButtonView, binding.moonButtonView, binding.pyramidButtonView, binding.boxButtonView).forEach { button ->
+			if(button.parent !== box) return@forEach
+			val params = androidx.constraintlayout.widget.ConstraintLayout.LayoutParams(
+				button.layoutParams as androidx.constraintlayout.widget.ConstraintLayout.LayoutParams)
+			params.leftToLeft = anchor(params.leftToLeft)
+			params.leftToRight = anchor(params.leftToRight)
+			params.rightToLeft = anchor(params.rightToLeft)
+			params.rightToRight = anchor(params.rightToRight)
+			params.topToTop = anchor(params.topToTop)
+			params.topToBottom = anchor(params.topToBottom)
+			params.bottomToTop = anchor(params.bottomToTop)
+			params.bottomToBottom = anchor(params.bottomToBottom)
+			params.startToStart = anchor(params.startToStart)
+			params.startToEnd = anchor(params.startToEnd)
+			params.endToStart = anchor(params.endToStart)
+			params.endToEnd = anchor(params.endToEnd)
+			box.removeView(button)
+			root.addView(button, params)
+		}
 	}
 
 	fun applyCustomization()

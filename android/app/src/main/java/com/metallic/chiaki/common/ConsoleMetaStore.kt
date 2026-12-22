@@ -23,6 +23,7 @@ class ConsoleMetaStore(context: Context)
 	{
 		private const val FILE = "console_meta"
 		const val STATE_ON = "on"
+		const val STATE_REST = "rest"
 		const val STATE_OFF = "off"
 	}
 

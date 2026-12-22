@@ -4,6 +4,7 @@ package com.metallic.chiaki.touchcontrols
 
 import android.content.Context
 import android.graphics.Canvas
+import android.graphics.Matrix
 import android.graphics.drawable.Drawable
 import android.util.AttributeSet
 import android.util.Log
@@ -60,22 +61,41 @@ class ButtonView @JvmOverloads constructor(
 	/**
 	 * If this button overlaps with others in the same layout,
 	 * let the one whose center is closest to the touch handle it.
+	 *
+	 * Done in the parent's coordinate space through each button's real transform (scale and
+	 * offset from the layout customisation), so resized or moved buttons are hit exactly where
+	 * they are drawn.
 	 */
 	private fun bestFittingTouchView(x: Float, y: Float): View
 	{
-		val loc = locationOnScreen + Vector(x, y)
-		return (parent as? ViewGroup)?.children?.filter {
-			it is ButtonView
-		}?.filter {
-			val pos = it.locationOnScreen
-			isInsideDrawableBounds(
-				loc.x, loc.y,
-				pos.x.toInt() + it.paddingLeft, pos.y.toInt() + it.paddingTop,
-				pos.x.toInt() + it.width - it.paddingRight, pos.y.toInt() + it.height - it.paddingBottom
-			)
-		}?.sortedBy {
-			(loc - (it.locationOnScreen + Vector(it.width.toFloat(), it.height.toFloat()) * 0.5f)).lengthSq
-		}?.firstOrNull() ?: this
+		val parentView = parent as? ViewGroup ?: return this
+		val point = floatArrayOf(x, y)
+		matrix.mapPoints(point)
+		point[0] += left
+		point[1] += top
+		val inverse = Matrix()
+		var best: View? = null
+		var bestDistance = Float.MAX_VALUE
+		for(child in parentView.children)
+		{
+			if(child !is ButtonView || !child.matrix.invert(inverse))
+				continue
+			val local = floatArrayOf(point[0] - child.left, point[1] - child.top)
+			inverse.mapPoints(local)
+			if(!isInsideDrawableBounds(local[0], local[1], child.paddingLeft, child.paddingTop, child.width - child.paddingRight, child.height - child.paddingBottom))
+				continue
+			val center = floatArrayOf(child.width / 2f, child.height / 2f)
+			child.matrix.mapPoints(center)
+			val dx = point[0] - (center[0] + child.left)
+			val dy = point[1] - (center[1] + child.top)
+			val distance = dx * dx + dy * dy
+			if(distance < bestDistance)
+			{
+				bestDistance = distance
+				best = child
+			}
+		}
+		return best ?: this
 	}
 
 	override fun onTouchEvent(event: MotionEvent): Boolean

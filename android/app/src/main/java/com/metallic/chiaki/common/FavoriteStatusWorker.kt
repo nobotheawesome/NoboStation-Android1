@@ -37,8 +37,7 @@ import java.util.concurrent.atomic.AtomicReference
 /**
  * Tells you when a favorite console turns on or off while the app is closed.
  *
- * Built to cost next to nothing: WorkManager runs it about every 15 minutes (the shortest Android
- * allows), only on Wi-Fi, and only when a favorite exists; each run is one ~4 second broadcast
+ * Built to cost next to nothing: WorkManager runs it about every 5 minutes (a repeating 15-minute job is kept as a safety net), only on Wi-Fi, and only when a favorite exists; each run is one ~4 second broadcast
  * probe on the local network with no wake lock, service or open connection afterwards.
  *
  * It only ever reports changes. The first time a console is seen its state is just remembered, and
@@ -49,6 +48,18 @@ import java.util.concurrent.atomic.AtomicReference
 class FavoriteStatusWorker(context: Context, params: WorkerParameters): CoroutineWorker(context, params)
 {
 	override suspend fun doWork(): Result
+	{
+		try
+		{
+			return check()
+		}
+		finally
+		{
+			scheduleNext(applicationContext)
+		}
+	}
+
+	private suspend fun check(): Result
 	{
 		val context = applicationContext
 		if(!Preferences(context).notifyFavoriteStatus)
@@ -85,7 +96,7 @@ class FavoriteStatusWorker(context: Context, params: WorkerParameters): Coroutin
 			when(host?.state)
 			{
 				DiscoveryHost.State.READY -> { store.setAbsentCount(id, 0); change(context, store, id, ConsoleMetaStore.STATE_ON) }
-				DiscoveryHost.State.STANDBY -> { store.setAbsentCount(id, 0); change(context, store, id, ConsoleMetaStore.STATE_OFF) }
+				DiscoveryHost.State.STANDBY -> { store.setAbsentCount(id, 0); change(context, store, id, ConsoleMetaStore.STATE_REST) }
 				else ->
 				{
 					if(host == null && atHome)
@@ -107,11 +118,11 @@ class FavoriteStatusWorker(context: Context, params: WorkerParameters): Coroutin
 		val previous = store.lastState(id)
 		store.setLastState(id, newState)
 		if(previous != null && previous != newState)
-			notify(context, id, store.name(id) ?: context.getString(R.string.favorite_status_default_name), newState == ConsoleMetaStore.STATE_ON)
+			notify(context, id, store.name(id) ?: context.getString(R.string.favorite_status_default_name), newState)
 	}
 
 	@SuppressLint("MissingPermission")
-	private fun notify(context: Context, id: String, name: String, on: Boolean)
+	private fun notify(context: Context, id: String, name: String, newState: String)
 	{
 		if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
 			ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
@@ -126,8 +137,18 @@ class FavoriteStatusWorker(context: Context, params: WorkerParameters): Coroutin
 		val notification = NotificationCompat.Builder(context, CHANNEL_ID)
 			.setSmallIcon(R.drawable.ic_stat_update)
 			.setColor(0xFF0051D4.toInt())
-			.setContentTitle(context.getString(if(on) R.string.favorite_status_on_title else R.string.favorite_status_off_title, name))
-			.setContentText(context.getString(if(on) R.string.favorite_status_on_text else R.string.favorite_status_off_text))
+			.setContentTitle(context.getString(when(newState)
+			{
+				ConsoleMetaStore.STATE_ON -> R.string.favorite_status_on_title
+				ConsoleMetaStore.STATE_REST -> R.string.favorite_status_rest_title
+				else -> R.string.favorite_status_off_title
+			}, name))
+			.setContentText(context.getString(when(newState)
+			{
+				ConsoleMetaStore.STATE_ON -> R.string.favorite_status_on_text
+				ConsoleMetaStore.STATE_REST -> R.string.favorite_status_rest_text
+				else -> R.string.favorite_status_off_text
+			}))
 			.setContentIntent(open)
 			.setAutoCancel(true)
 			.build()
@@ -141,6 +162,26 @@ class FavoriteStatusWorker(context: Context, params: WorkerParameters): Coroutin
 		private const val CHANNEL_ID = "favorite_status"
 		private const val NOTIFICATION_BASE = 4200
 		private const val PROBE_MS = 4000L
+		private const val CHAIN_NAME = "favorite_status_next"
+		/** Gap between checks. WorkManager's repeating jobs can't go below 15 minutes, so each run
+		 *  schedules the next one itself; Android may still stretch this while the phone idles. */
+		private const val CHECK_EVERY_MINUTES = 5L
+
+		/** Queues the next check (replacing any queued one) while the setting is on. */
+		fun scheduleNext(context: Context)
+		{
+			val manager = WorkManager.getInstance(context)
+			if(!Preferences(context).notifyFavoriteStatus)
+			{
+				manager.cancelUniqueWork(CHAIN_NAME)
+				return
+			}
+			val request = androidx.work.OneTimeWorkRequestBuilder<FavoriteStatusWorker>()
+				.setInitialDelay(CHECK_EVERY_MINUTES, TimeUnit.MINUTES)
+				.setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.UNMETERED).build())
+				.build()
+			manager.enqueueUniqueWork(CHAIN_NAME, androidx.work.ExistingWorkPolicy.REPLACE, request)
+		}
 
 		/** Starts or stops the periodic check to match the setting. */
 		fun apply(context: Context, enabled: Boolean = Preferences(context).notifyFavoriteStatus)
@@ -149,8 +190,10 @@ class FavoriteStatusWorker(context: Context, params: WorkerParameters): Coroutin
 			if(!enabled)
 			{
 				manager.cancelUniqueWork(WORK_NAME)
+				manager.cancelUniqueWork(CHAIN_NAME)
 				return
 			}
+			scheduleNext(context)
 			val request = PeriodicWorkRequestBuilder<FavoriteStatusWorker>(15, TimeUnit.MINUTES)
 				.setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.UNMETERED).build())
 				.build()
