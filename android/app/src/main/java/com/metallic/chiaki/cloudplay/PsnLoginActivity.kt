@@ -54,6 +54,9 @@ class PsnLoginActivity : AppCompatActivity() {
 		private const val SONY_SIGN_IN_URL = "https://store.playstation.com/"
 
 		const val EXTRA_NPSSO_TOKEN = "npsso_token"
+		/** Only work out the account ID of whoever signs in; don't save this login (used to add another person to a console). */
+		const val EXTRA_ID_ONLY = "id_only"
+		const val EXTRA_ACCOUNT_ID = "account_id"
 		const val RESULT_LOGIN_SUCCESS = Activity.RESULT_OK
 		const val RESULT_LOGIN_CANCELLED = Activity.RESULT_CANCELED
 		const val RESULT_LOGIN_FAILED = 3
@@ -84,7 +87,8 @@ class PsnLoginActivity : AppCompatActivity() {
 		psnTokenManager = PsnTokenManager(preferences)
 
 		setupUi()
-		statusTextView.text = getString(R.string.psn_login_status_instructions)
+		statusTextView.text = getString(
+			if(intent.getBooleanExtra(EXTRA_ID_ONLY, false)) R.string.psn_id_only_instructions else R.string.psn_login_status_instructions)
 	}
 
 	private fun resolveThemeColor(attrId: Int): Int {
@@ -241,6 +245,25 @@ class PsnLoginActivity : AppCompatActivity() {
 		signInButton.isEnabled = false
 		obtainNpssoButton.isEnabled = false
 		statusTextView.text = getString(R.string.psn_login_finalising_status)
+
+		if (intent.getBooleanExtra(EXTRA_ID_ONLY, false)) {
+			scope.launch {
+				val accountId = withContext(Dispatchers.IO) { psnTokenManager.lookupAccountId(npsso) }
+				finalising = false
+				progressBar.visibility = View.GONE
+				finaliseButton.isEnabled = true
+				signInButton.isEnabled = true
+				obtainNpssoButton.isEnabled = true
+				if (accountId != null) {
+					setResult(RESULT_LOGIN_SUCCESS, Intent().putExtra(EXTRA_ACCOUNT_ID, accountId))
+					finish()
+				} else {
+					statusTextView.text = getString(R.string.psn_id_only_failed)
+					Toast.makeText(this@PsnLoginActivity, R.string.psn_id_only_failed, Toast.LENGTH_LONG).show()
+				}
+			}
+			return
+		}
 
 		scope.launch {
 			try {

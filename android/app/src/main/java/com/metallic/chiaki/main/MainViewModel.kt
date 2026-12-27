@@ -9,6 +9,7 @@ import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.ViewModel
+import com.metallic.chiaki.common.ConsoleMetaStore
 import com.metallic.chiaki.common.*
 import com.metallic.chiaki.common.ext.toLiveData
 import com.metallic.chiaki.discovery.ConsoleReachabilityChecker
@@ -29,7 +30,7 @@ import java.util.concurrent.TimeUnit
 /** See MainViewModel.hostTransitions' doc comment. */
 enum class HostTransitionState { WAKING, CONFIRMED_ON_WAITING }
 
-class MainViewModel(val database: AppDatabase, val preferences: Preferences): ViewModel()
+class MainViewModel(val database: AppDatabase, val preferences: Preferences, private val consoleMeta: ConsoleMetaStore? = null): ViewModel()
 {
 	private val disposable = CompositeDisposable()
 
@@ -188,21 +189,46 @@ class MainViewModel(val database: AppDatabase, val preferences: Preferences): Vi
 	 *  Offline verdict instead of sitting in "Getting Console Status" indefinitely. */
 	private val firstMissingAt = mutableMapOf<String, Long>()
 
+	/** Every pairing in the database, including several for the same console (one per PSN account). */
+	@Volatile var allRegisteredHosts: List<RegisteredHost> = emptyList()
+		private set
+	private val accountChanges = io.reactivex.subjects.BehaviorSubject.createDefault(0)
+
+	/** Call after the active account of a console was changed, so its tile switches over. */
+	fun accountsChanged()
+	{
+		accountChanges.onNext((accountChanges.value ?: 0) + 1)
+	}
+
+	/** One pairing per console: the account the user picked for it, else the oldest pairing. */
+	private fun pickActiveAccounts(all: List<RegisteredHost>): List<RegisteredHost> =
+		all.groupBy { it.serverMac }.map { (mac, rows) ->
+			val chosen = consoleMeta?.activeAccount(mac.toString())
+			rows.firstOrNull { it.id == chosen } ?: rows.minByOrNull { it.id }!!
+		}
+
 	/** Local discovered + manual hosts (without PSN) */
 	private val localDisplayHosts by lazy {
 		Observables.combineLatest(
 			database.manualHostDao().getAll().toObservable(),
 			database.registeredHostDao().getAll().toObservable(),
-			discoveryManager.discoveredHosts)
-			{ manualHosts, registeredHosts, discoveredHosts ->
+			discoveryManager.discoveredHosts,
+			accountChanges)
+			{ manualHosts, allRegistered, discoveredHosts, _ ->
+				allRegisteredHosts = allRegistered
+				val registeredHosts = pickActiveAccounts(allRegistered)
 				val macRegisteredHosts = registeredHosts.associateBy { it.serverMac }
-				val idRegisteredHosts = registeredHosts.associateBy { it.id }
+				val idRegisteredHosts = allRegistered.associateBy { it.id }
 				Triple(
 					discoveredHosts.map {
 						DiscoveredDisplayHost(it.serverMac?.let { mac -> macRegisteredHosts[mac] }, it)
 					},
 					manualHosts.map {
-						ManualDisplayHost(it.registeredHost?.let { id -> idRegisteredHosts[id] }, it)
+						// A manual console points at one pairing row; resolve it through the console's
+						// MAC so it follows whichever user is active.
+						ManualDisplayHost(
+							it.registeredHost?.let { id -> idRegisteredHosts[id]?.let { row -> macRegisteredHosts[row.serverMac] } },
+							it)
 					},
 					registeredHosts
 				)

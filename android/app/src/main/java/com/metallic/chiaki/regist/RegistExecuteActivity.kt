@@ -122,13 +122,41 @@ class RegistExecuteActivity: AppCompatActivity()
 		val macStr = viewModel.host?.serverMac?.let { MacAddress(it).toString() } ?: ""
 
 		dialog = alertDialogBuilder()
-			.setMessage(getString(R.string.alert_regist_duplicate, macStr))
+			.setMessage(getString(R.string.alert_regist_duplicate, macStr) + "\n\n" + getString(R.string.regist_duplicate_add_user_hint))
 			.setNegativeButton(R.string.action_regist_discard) { _, _ ->  }
+			.setNeutralButton(R.string.action_regist_add_user) { _, _ -> askUserNameAndAdd() }
 			.setPositiveButton(R.string.action_regist_overwrite) { _, _ ->
 				viewModel.saveHost()
 			}
 			.create()
 			.also { it.show() }
 
+	}
+
+	/** Keeps the earlier pairing and adds this one as another user of the same console. */
+	private fun askUserNameAndAdd()
+	{
+		val edit = android.widget.EditText(this).apply {
+			hint = getString(R.string.regist_user_name_hint)
+			setSingleLine()
+		}
+		val pad = (24 * resources.displayMetrics.density).toInt()
+		alertDialogBuilder()
+			.setTitle(R.string.regist_user_name_title)
+			.setView(edit)
+			.setPositiveButton(R.string.action_save) { _, _ ->
+				val name = edit.text.toString().trim().take(24)
+				val mac = viewModel.host?.serverMac?.let { MacAddress(it).toString() }
+				viewModel.saveHost(keepExisting = true) { id ->
+					val store = com.metallic.chiaki.common.ConsoleMetaStore(this)
+					if(name.isNotEmpty())
+						store.setAccountLabel(id, name)
+					if(mac != null)
+						store.setActiveAccount(mac, id)
+				}
+			}
+			.setNegativeButton(R.string.action_cancel, null)
+			.show()
+		(edit.parent as? View)?.setPadding(pad, pad / 2, pad, 0)
 	}
 }

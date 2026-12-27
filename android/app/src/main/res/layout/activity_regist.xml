@@ -143,12 +143,21 @@
                 android:text="@string/action_obtain_account_id"
                 android:layout_marginTop="8dp"/>
 
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/obtainOtherAccountIdButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:layout_constraintTop_toBottomOf="@id/obtainAccountIdButton"
+                style="@style/MageTheme.Button.Secondary"
+                android:text="@string/action_obtain_other_account_id"
+                android:layout_marginTop="8dp"/>
+
             <androidx.constraintlayout.widget.Group
                 android:id="@+id/psnAccountIdHelpGroup"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:visibility="visible"
-                app:constraint_referenced_ids="psnAccountIdHelpTextView,psnAccountIdHelpURLTextView,psnAccountIdHelpNoboStationTextView,obtainAccountIdButton"/>
+                app:constraint_referenced_ids="psnAccountIdHelpTextView,psnAccountIdHelpURLTextView,psnAccountIdHelpNoboStationTextView,obtainAccountIdButton,obtainOtherAccountIdButton"/>
 
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/psnIdTextInputLayout"
@@ -156,7 +165,7 @@
                 android:layout_height="wrap_content"
                 android:hint="@string/hint_regist_psn_online_id"
                 app:startIconDrawable="@drawable/ic_psn_id"
-                app:layout_constraintTop_toBottomOf="@id/obtainAccountIdButton"
+                app:layout_constraintTop_toBottomOf="@id/obtainOtherAccountIdButton"
                 android:layout_marginTop="16dp">
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/psnIdEditText"

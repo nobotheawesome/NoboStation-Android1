@@ -73,4 +73,19 @@
     <string name="sleep_done">%1$s is going to sleep</string>
     <string name="sleep_failed">Couldn\'t put %1$s to sleep. Check that it is on and on the same network.</string>
     <string name="sleep_needs_pin">%1$s needs its login PIN first. Connect once and tick \"Remember this PIN\", then try again.</string>
+
+    <!-- Several users per console -->
+    <string name="action_switch_user">Switch user</string>
+    <string name="action_regist_add_user">Add as another user</string>
+    <string name="action_obtain_other_account_id">Get the ID of a different account</string>
+    <string name="regist_duplicate_add_user_hint">Choose \"Add as another user\" to keep the earlier pairing and add this one next to it. \"Overwrite\" replaces every pairing of this console.</string>
+    <string name="regist_user_name_title">Who is this?</string>
+    <string name="regist_user_name_hint">Name, e.g. Sara</string>
+    <string name="switch_user_default_name">User %1$d</string>
+    <string name="switch_user_done">Now connecting as %1$s</string>
+    <string name="switch_user_only_one">Only one user is paired with this console. To add another, register the console again with that person\'s account ID and PIN, then choose \"Add as another user\".</string>
+    <string name="regist_obtain_account_id_signing_in">Sign in with your PlayStation account to read your account ID.</string>
+    <string name="regist_obtain_account_id_failed">Signed in, but the account ID couldn\'t be read. Try again.</string>
+    <string name="psn_id_only_instructions">Sign in with the PlayStation account you want to add. If your browser is already signed in as someone else, sign out on playstation.com first. Only the account ID is kept; your own login here is not changed.</string>
+    <string name="psn_id_only_failed">Couldn\'t read the account ID. Make sure you pasted the whole npsso value for the account you signed in with, then try again.</string>
 </resources>

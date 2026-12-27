@@ -86,6 +86,25 @@ class ConsoleMetaStore(context: Context)
 		sp.edit().putInt("absent_$id", count).apply()
 	}
 
+	// ---- several PSN accounts paired with the same console ----
+
+	/** Row id of the pairing used for the console with this MAC, or null to use the oldest one. */
+	fun activeAccount(mac: String): Long? =
+		sp.getLong("acct_active_$mac", -1L).let { if(it < 0) null else it }
+
+	fun setActiveAccount(mac: String, registeredHostId: Long)
+	{
+		sp.edit().putLong("acct_active_$mac", registeredHostId).apply()
+	}
+
+	/** The name given to a pairing (e.g. whose account it is), or null if never named. */
+	fun accountLabel(registeredHostId: Long): String? = sp.getString("acct_label_$registeredHostId", null)
+
+	fun setAccountLabel(registeredHostId: Long, label: String)
+	{
+		sp.edit().putString("acct_label_$registeredHostId", label).apply()
+	}
+
 	// ---- per-console stream settings ----
 
 	fun isCustomEnabled(id: String) = sp.getBoolean("custom_$id", false)

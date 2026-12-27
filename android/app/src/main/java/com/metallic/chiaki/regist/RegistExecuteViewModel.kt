@@ -91,15 +91,21 @@ class RegistExecuteViewModel(val database: AppDatabase): ViewModel()
 			.addTo(disposable)
 	}
 
-	fun saveHost()
+	/**
+	 * Saves the pairing. By default it replaces the console's earlier pairing; with [keepExisting]
+	 * the earlier ones stay, so several PSN accounts can be paired with the same console.
+	 * [onSaved] gets the new pairing's row id.
+	 */
+	fun saveHost(keepExisting: Boolean = false, onSaved: ((Long) -> Unit)? = null)
 	{
 		val host = host ?: return
 		val assignManualHostId = assignManualHostId
 		val dao = database.registeredHostDao()
 		val manualHostDao = database.manualHostDao()
 		val registeredHost = RegisteredHost(host)
-		dao.deleteByMac(registeredHost.serverMac)
+		(if(keepExisting) io.reactivex.Completable.complete() else dao.deleteByMac(registeredHost.serverMac))
 			.andThen(dao.insert(registeredHost))
+			.doOnSuccess { id -> onSaved?.invoke(id) } // runs on the io thread right after the insert
 			.let {
 				if(assignManualHostId != null)
 					it.flatMapCompletable { registeredHostId ->

@@ -12,6 +12,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import com.pylux.stream.R
+import com.metallic.chiaki.cloudplay.PsnLoginActivity
 import com.metallic.chiaki.common.Preferences
 import com.metallic.chiaki.common.ext.RevealActivity
 import com.pylux.stream.databinding.ActivityRegistBinding
@@ -38,6 +39,8 @@ class RegistActivity: AppCompatActivity(), RevealActivity
 		private const val PIN_LENGTH = 8
 
 		private const val REQUEST_REGIST = 1
+		private const val REQUEST_PSN_LOGIN = 2
+		private const val REQUEST_OTHER_ACCOUNT = 3
 	}
 
 	private lateinit var viewModel: RegistViewModel
@@ -71,6 +74,7 @@ class RegistActivity: AppCompatActivity(), RevealActivity
 
 		binding.registButton.setOnClickListener { doRegist() }
 		binding.obtainAccountIdButton.setOnClickListener { obtainAccountId() }
+		binding.obtainOtherAccountIdButton.setOnClickListener { obtainOtherAccountId() }
 
 		binding.ps4VersionRadioGroup.check(when(viewModel.ps4Version.value ?: RegistViewModel.ConsoleVersion.PS5) {
 			RegistViewModel.ConsoleVersion.PS5 -> R.id.ps5RadioButton
@@ -107,11 +111,21 @@ class RegistActivity: AppCompatActivity(), RevealActivity
 		val accountId = Preferences(this).psnAccountId
 		if(accountId.isEmpty())
 		{
-			Toast.makeText(this, R.string.regist_obtain_account_id_not_logged_in, Toast.LENGTH_LONG).show()
+			// Not signed in yet (or the ID couldn't be read last time): sign in now and fill it in.
+			Toast.makeText(this, R.string.regist_obtain_account_id_signing_in, Toast.LENGTH_LONG).show()
+			startActivityForResult(Intent(this, PsnLoginActivity::class.java), REQUEST_PSN_LOGIN)
 			return
 		}
 		binding.psnIdEditText.setText(accountId)
 		binding.psnIdEditText.error = null
+	}
+
+	/** Gets the ID of a different PSN account (someone else's) without changing the account this app is signed in with. */
+	private fun obtainOtherAccountId()
+	{
+		startActivityForResult(
+			Intent(this, PsnLoginActivity::class.java).putExtra(PsnLoginActivity.EXTRA_ID_ONLY, true),
+			REQUEST_OTHER_ACCOUNT)
 	}
 
 	private fun doRegist()
@@ -177,5 +191,23 @@ class RegistActivity: AppCompatActivity(), RevealActivity
 		super.onActivityResult(requestCode, resultCode, data)
 		if(requestCode == REQUEST_REGIST && resultCode == RESULT_OK)
 			finish()
+		if(requestCode == REQUEST_PSN_LOGIN && resultCode == RESULT_OK)
+		{
+			val accountId = Preferences(this).psnAccountId
+			if(accountId.isEmpty())
+				Toast.makeText(this, R.string.regist_obtain_account_id_failed, Toast.LENGTH_LONG).show()
+			else
+			{
+				binding.psnIdEditText.setText(accountId)
+				binding.psnIdEditText.error = null
+			}
+		}
+		if(requestCode == REQUEST_OTHER_ACCOUNT && resultCode == RESULT_OK)
+		{
+			data?.getStringExtra(PsnLoginActivity.EXTRA_ACCOUNT_ID)?.let {
+				binding.psnIdEditText.setText(it)
+				binding.psnIdEditText.error = null
+			}
+		}
 	}
 }

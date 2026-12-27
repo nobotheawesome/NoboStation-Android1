@@ -41,7 +41,8 @@ class DisplayHostRecyclerViewAdapter(
 	val deleteCallback: (DisplayHost) -> Unit,
 	val favoriteCallback: (DisplayHost) -> Unit,
 	val consoleSettingsCallback: (DisplayHost) -> Unit,
-	val sleepCallback: (DisplayHost) -> Unit
+	val sleepCallback: (DisplayHost) -> Unit,
+	val switchUserCallback: (DisplayHost) -> Unit
 ): RecyclerView.Adapter<DisplayHostRecyclerViewAdapter.ViewHolder>()
 {
 	var hosts: List<DisplayHost> = listOf()
@@ -252,6 +253,7 @@ class DisplayHostRecyclerViewAdapter(
 				}
 				menu.menu.findItem(R.id.action_sleep).isVisible =
 					host is DiscoveredDisplayHost && host.discoveredHost.state == DiscoveryHost.State.READY && canMeta
+				menu.menu.findItem(R.id.action_switch_user).isVisible = canMeta
 				menu.menu.findItem(R.id.action_console_settings).isVisible = canMeta
 				menu.menu.findItem(R.id.action_edit).isVisible = canEditDelete
 				menu.menu.findItem(R.id.action_delete).isVisible = canEditDelete
@@ -260,6 +262,7 @@ class DisplayHostRecyclerViewAdapter(
 					{
 						R.id.action_wakeup -> wakeupCallback(host)
 						R.id.action_sleep -> sleepCallback(host)
+						R.id.action_switch_user -> switchUserCallback(host)
 						R.id.action_favorite -> favoriteCallback(host)
 						R.id.action_console_settings -> consoleSettingsCallback(host)
 						R.id.action_edit -> editCallback(host)

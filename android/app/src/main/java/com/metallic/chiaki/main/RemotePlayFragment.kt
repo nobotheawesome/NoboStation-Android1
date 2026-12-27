@@ -70,7 +70,7 @@ class RemotePlayFragment : Fragment()
 		super.onViewCreated(view, savedInstanceState)
 
 		viewModel = ViewModelProvider(requireActivity(), viewModelFactory {
-			MainViewModel(getDatabase(requireContext()), Preferences(requireContext()))
+			MainViewModel(getDatabase(requireContext()), Preferences(requireContext()), ConsoleMetaStore(requireContext()))
 		}).get(MainViewModel::class.java)
 
 		setupFloatingActionButton()
@@ -166,7 +166,8 @@ class RemotePlayFragment : Fragment()
 			this::deleteHost,
 			this::toggleFavorite,
 			this::showConsoleSettings,
-			this::sleepConsole
+			this::sleepConsole,
+			this::switchUser
 		)
 		hostsAdapter = recyclerViewAdapter
 		binding.hostsRecyclerView.adapter = recyclerViewAdapter
@@ -211,6 +212,7 @@ class RemotePlayFragment : Fragment()
 	// for the same ViewPager2 behaviour being worked around elsewhere).
 	override fun onResume()
 	{
+		viewModel.accountsChanged() // re-pick pairings after registering another user
 		super.onResume()
 		updateRefreshButtonText()
 		viewModel.resumeDiscovery()
@@ -754,6 +756,37 @@ class RemotePlayFragment : Fragment()
 			}
 			Toast.makeText(appContext, appContext.getString(message, name), Toast.LENGTH_LONG).show()
 		}
+	}
+
+	/** Lets the user pick which PSN account's pairing this console tile connects with. */
+	private fun switchUser(host: DisplayHost)
+	{
+		val mac = host.registeredHost?.serverMac ?: return
+		val store = ConsoleMetaStore(requireContext())
+		val rows = viewModel.allRegisteredHosts.filter { it.serverMac == mac }.sortedBy { it.id }
+		if(rows.size < 2)
+		{
+			requireContext().alertDialogBuilder()
+				.setTitle(R.string.action_switch_user)
+				.setMessage(R.string.switch_user_only_one)
+				.setPositiveButton(R.string.action_ok, null)
+				.show()
+			return
+		}
+		val labels = rows.mapIndexed { index, row ->
+			store.accountLabel(row.id) ?: getString(R.string.switch_user_default_name, index + 1)
+		}.toTypedArray()
+		val currentId = host.registeredHost?.id
+		requireContext().alertDialogBuilder()
+			.setTitle(R.string.action_switch_user)
+			.setSingleChoiceItems(labels, rows.indexOfFirst { it.id == currentId }.coerceAtLeast(0)) { dialog, which ->
+				store.setActiveAccount(mac.toString(), rows[which].id)
+				viewModel.accountsChanged()
+				dialog.dismiss()
+				Toast.makeText(requireContext(), getString(R.string.switch_user_done, labels[which]), Toast.LENGTH_SHORT).show()
+			}
+			.setNegativeButton(R.string.action_cancel, null)
+			.show()
 	}
 
 	private fun showConsoleSettings(host: DisplayHost)

@@ -30,6 +30,7 @@ import androidx.viewpager2.adapter.FragmentStateAdapter
 import coil.load
 import com.pylux.stream.R
 import com.metallic.chiaki.common.UpdateNotifier
+import com.metallic.chiaki.common.ConsoleMetaStore
 import com.metallic.chiaki.common.Preferences
 import com.metallic.chiaki.common.ext.viewModelFactory
 import com.metallic.chiaki.common.getDatabase
@@ -116,7 +117,7 @@ class MainActivity : AppCompatActivity() {
         binding.toolbar.setContentInsetsRelative(0, 0)
 
         viewModel = ViewModelProvider(this, viewModelFactory {
-            MainViewModel(getDatabase(this), preferences)
+            MainViewModel(getDatabase(this), preferences, ConsoleMetaStore(this))
         }).get(MainViewModel::class.java)
 
         setupNavigation()

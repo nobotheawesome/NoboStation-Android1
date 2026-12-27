@@ -103,6 +103,36 @@ class PsnTokenManager(private val preferences: Preferences)
 	}
 
 	/**
+	 * Works out the account ID for the account behind [npsso] WITHOUT saving any login: nothing is
+	 * written except the client DUID the app already keeps. Used to add another person's account
+	 * to a console. Blocking; run on a background thread. Null if it couldn't be determined.
+	 */
+	fun lookupAccountId(npsso: String): String?
+	{
+		return try
+		{
+			var duid = preferences.psnDuid
+			if(duid.isEmpty())
+			{
+				duid = DuidUtil.generateDuid()
+				preferences.psnDuid = duid
+			}
+			val tokens = getAuthCodeAndExchangeForTokensWithRetry(npsso, duid) ?: return null
+			for(attempt in 1..3)
+			{
+				fetchAccountId(tokens.accessToken)?.let { return it }
+				Thread.sleep(500L * attempt)
+			}
+			null
+		}
+		catch(e: Exception)
+		{
+			Log.e(TAG, "lookupAccountId failed", e)
+			null
+		}
+	}
+
+	/**
 	 * Refresh the access token using the stored refresh token.
 	 * This is a blocking call - run on a background thread.
 	 *
