@@ -35,6 +35,8 @@ class RegistActivity: AppCompatActivity(), RevealActivity
 		 *  when the console type genuinely isn't known upfront (e.g. the standalone "Register"
 		 *  button with no host context) — the user must pick manually in that case. */
 		const val EXTRA_IS_PS5 = "regist_is_ps5"
+		/** Set when opened from "Switch user" -> "Add user": a duplicate console result goes straight to the add-user name prompt. */
+		const val EXTRA_ADD_USER = "regist_add_user"
 
 		private const val PIN_LENGTH = 8
 
@@ -136,7 +138,19 @@ class RegistActivity: AppCompatActivity(), RevealActivity
 		val hostValid = host.isNotEmpty()
 		val broadcast = binding.broadcastCheckBox.isChecked
 
-		val psnId = binding.psnIdEditText.text.toString().trim()
+		var psnId = binding.psnIdEditText.text.toString().trim()
+		if(ps4Version != RegistViewModel.ConsoleVersion.PS4_LT_7)
+		{
+			// A plain number (the raw PSN account ID) is converted to the format the console wants.
+			val raw = psnId.toLongOrNull()
+			if(raw != null && psnId.all { it.isDigit() } && psnId.length >= 6)
+			{
+				val bytes = java.nio.ByteBuffer.allocate(8).order(java.nio.ByteOrder.LITTLE_ENDIAN).putLong(raw).array()
+				psnId = Base64.encodeToString(bytes, Base64.NO_WRAP)
+				binding.psnIdEditText.setText(psnId)
+				Toast.makeText(this, R.string.regist_raw_id_converted, Toast.LENGTH_SHORT).show()
+			}
+		}
 		val psnOnlineId: String? = if(ps4Version == RegistViewModel.ConsoleVersion.PS4_LT_7) psnId else null
 		val psnAccountId: ByteArray? =
 			if(ps4Version != RegistViewModel.ConsoleVersion.PS4_LT_7)
@@ -182,6 +196,8 @@ class RegistActivity: AppCompatActivity(), RevealActivity
 			it.putExtra(RegistExecuteActivity.EXTRA_REGIST_INFO, registInfo)
 			if(intent.hasExtra(EXTRA_ASSIGN_MANUAL_HOST_ID))
 				it.putExtra(RegistExecuteActivity.EXTRA_ASSIGN_MANUAL_HOST_ID, intent.getLongExtra(EXTRA_ASSIGN_MANUAL_HOST_ID, 0L))
+			if(intent.getBooleanExtra(EXTRA_ADD_USER, false))
+				it.putExtra(RegistExecuteActivity.EXTRA_ADD_USER, true)
 			startActivityForResult(it, REQUEST_REGIST)
 		}
 	}

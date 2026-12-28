@@ -764,15 +764,6 @@ class RemotePlayFragment : Fragment()
 		val mac = host.registeredHost?.serverMac ?: return
 		val store = ConsoleMetaStore(requireContext())
 		val rows = viewModel.allRegisteredHosts.filter { it.serverMac == mac }.sortedBy { it.id }
-		if(rows.size < 2)
-		{
-			requireContext().alertDialogBuilder()
-				.setTitle(R.string.action_switch_user)
-				.setMessage(R.string.switch_user_only_one)
-				.setPositiveButton(R.string.action_ok, null)
-				.show()
-			return
-		}
 		val labels = rows.mapIndexed { index, row ->
 			store.accountLabel(row.id) ?: getString(R.string.switch_user_default_name, index + 1)
 		}.toTypedArray()
@@ -785,8 +776,22 @@ class RemotePlayFragment : Fragment()
 				dialog.dismiss()
 				Toast.makeText(requireContext(), getString(R.string.switch_user_done, labels[which]), Toast.LENGTH_SHORT).show()
 			}
+			.setNeutralButton(R.string.switch_user_add) { _, _ -> launchAddUser(host) }
 			.setNegativeButton(R.string.action_cancel, null)
 			.show()
+	}
+
+	private fun launchAddUser(host: DisplayHost)
+	{
+		Intent(requireContext(), RegistActivity::class.java).let {
+			it.putExtra(RegistActivity.EXTRA_HOST, host.host)
+			it.putExtra(RegistActivity.EXTRA_BROADCAST, false)
+			it.putExtra(RegistActivity.EXTRA_IS_PS5, host.isPS5)
+			it.putExtra(RegistActivity.EXTRA_ADD_USER, true)
+			if(host is ManualDisplayHost)
+				it.putExtra(RegistActivity.EXTRA_ASSIGN_MANUAL_HOST_ID, host.manualHost.id)
+			startActivity(it)
+		}
 	}
 
 	private fun showConsoleSettings(host: DisplayHost)

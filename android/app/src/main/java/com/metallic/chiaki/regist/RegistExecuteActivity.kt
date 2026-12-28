@@ -27,6 +27,7 @@ class RegistExecuteActivity: AppCompatActivity()
 	{
 		const val EXTRA_REGIST_INFO = "regist_info"
 		const val EXTRA_ASSIGN_MANUAL_HOST_ID = "assign_manual_host_id"
+		const val EXTRA_ADD_USER = "regist_add_user"
 
 		const val RESULT_FAILED = Activity.RESULT_FIRST_USER
 	}
@@ -73,7 +74,12 @@ class RegistExecuteActivity: AppCompatActivity()
 					binding.infoTextView.setText(R.string.regist_info_success)
 					setResult(RESULT_OK)
 					if(it == RegistExecuteViewModel.State.SUCCESSFUL_DUPLICATE)
-						showDuplicateDialog()
+					{
+						if(intent.getBooleanExtra(EXTRA_ADD_USER, false))
+							askUserNameAndAdd()
+						else
+							showDuplicateDialog()
+					}
 				}
 				RegistExecuteViewModel.State.STOPPED ->
 				{

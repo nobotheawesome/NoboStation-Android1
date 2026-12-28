@@ -83,6 +83,8 @@
     <string name="regist_user_name_hint">Name, e.g. Sara</string>
     <string name="switch_user_default_name">User %1$d</string>
     <string name="switch_user_done">Now connecting as %1$s</string>
+    <string name="switch_user_add">Add user</string>
+    <string name="regist_raw_id_converted">Account ID converted automatically</string>
     <string name="switch_user_only_one">Only one user is paired with this console. To add another, register the console again with that person\'s account ID and PIN, then choose \"Add as another user\".</string>
     <string name="regist_obtain_account_id_signing_in">Sign in with your PlayStation account to read your account ID.</string>
     <string name="regist_obtain_account_id_failed">Signed in, but the account ID couldn\'t be read. Try again.</string>
